@@ -32,6 +32,19 @@ APPS = {
             "Veja seu lucro e sua margem no Painel.",
         ],
     },
+    "virejogo": {
+        "nome": "Vire Jogo",
+        "url": "https://virejogo.netlify.app",
+        "login_path": "/painel/",
+        "painel_path": "/painel/",
+        "trial_dias": 0,                                  # sem teste grátis: a prévia jogável é no /criar
+        "uso": "o painel e os jogos da sua loja",
+        "boas_vindas_passos": [
+            "Abra o painel e confira o seu jogo no ar.",
+            "Compartilhe o link no WhatsApp e no Instagram e coloque o QR Code no balcão.",
+            "Valide os cupons dos clientes pelo painel.",
+        ],
+    },
     # Exemplo de app novo (descomente e ajuste):
     # "meuapp": {
     #     "nome": "MeuApp",

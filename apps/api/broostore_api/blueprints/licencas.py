@@ -39,9 +39,11 @@ def licenca_status():
                    .first())
         if not licenca:
             # Nunca teve licença deste app -> elegível ao teste grátis
+            # Apps com trial_dias = 0 (ex.: Vire Jogo) não oferecem teste grátis
+            pode_testar = apps_config.obter_app(slug).get("trial_dias", TRIAL_DIAS) > 0
             return jsonify({"ativa": False, "plano": None, "status": None,
                             "expira_em": None, "is_trial": False,
-                            "pode_testar": True, "dias_restantes": 0, "app": slug}), 200
+                            "pode_testar": pode_testar, "dias_restantes": 0, "app": slug}), 200
         agora = datetime.utcnow()
         ativa = licenca_esta_ativa(licenca, agora)
         is_trial = (licenca.status == "trial")
@@ -74,6 +76,9 @@ def licenca_trial():
     if not slug:
         return jsonify({"ok": False, "motivo": "app_desconhecido"}), 400
     trial_dias = apps_config.obter_app(slug).get("trial_dias", TRIAL_DIAS)
+    if trial_dias <= 0:
+        # App sem teste grátis: nada é criado nem enviado
+        return jsonify({"ok": False, "motivo": "sem_teste", "app": slug}), 403
     try:
         # O teste é UM por e-mail POR APP: quem já testou o BrooStock ainda pode testar outro app.
         existente = Licenca.query.filter_by(cliente_email=email, app_slug=slug).first()

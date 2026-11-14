@@ -83,7 +83,7 @@ def test_urls_do_app(monkeypatch):
 
 
 def test_origens_cors_dos_apps():
-    assert apps_config.origens_cors() == ["https://brootechstock.netlify.app"]
+    assert apps_config.origens_cors() == ["https://brootechstock.netlify.app", "https://virejogo.netlify.app"]
 
 
 @pytest.mark.parametrize("slug", ["meuapp"])
