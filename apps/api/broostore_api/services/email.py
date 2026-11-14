@@ -314,7 +314,7 @@ def enviar_email_licenca(destinatario, nome_cliente, rotulo_plano, expira_em, ap
     smtp_server, email_user, email_pass = cred
 
     validade_str = expira_em.strftime("%d/%m/%Y")
-    plano_str = (rotulo_plano or "assinatura").capitalize()
+    plano_str = apps_config.nome_plano(app_slug, rotulo_plano)
     nome_app = apps_config.config_ou_generica(app_slug)["nome"]
     assunto = f"{nome_app}: Sua licença está ativa! 🚀"
     corpo_html = f"""<!DOCTYPE html>

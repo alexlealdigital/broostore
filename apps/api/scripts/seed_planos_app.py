@@ -22,7 +22,7 @@ _RAIZ = str(Path(__file__).resolve().parent.parent)
 if _RAIZ not in sys.path:
     sys.path.insert(0, _RAIZ)
 
-from sqlalchemy import text
+from sqlalchemy import func, text
 
 from broostore_api import apps_config, create_app
 from broostore_api.extensions import db
@@ -49,10 +49,21 @@ def fix_sequence():
         db.session.commit()
 
 
+# Produtos de app ficam numa faixa de ids própria. O checkout troca o produto da API
+# pelo do catálogo (tabela products) que tiver o MESMO id; ids baixos colidem com o
+# catálogo. A partir de 9001 não há colisão.
+FAIXA_APPS_INICIO = 9001
+
+
+def proximo_id_app():
+    maior = db.session.query(func.max(Produto.id)).filter(Produto.id >= FAIXA_APPS_INICIO).scalar()
+    return (maior or FAIXA_APPS_INICIO - 1) + 1
+
+
 def upsert_plano(slug, nome, preco, dias, rotulo):
     produto = Produto.query.filter_by(nome=nome).first()
     if not produto:
-        produto = Produto(nome=nome, preco=preco, link_download="", tipo="assinatura")
+        produto = Produto(id=proximo_id_app(), nome=nome, preco=preco, link_download="", tipo="assinatura")
         db.session.add(produto)
         db.session.flush()
     else:

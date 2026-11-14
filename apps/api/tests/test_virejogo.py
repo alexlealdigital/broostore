@@ -41,3 +41,30 @@ def test_trial_virejogo_bloqueado_sem_criar_nada(client, app, world):
 def test_broostock_continua_com_teste(client):
     j = client.get("/api/licenca/status?email=novo@example.test").get_json()
     assert j["pode_testar"] is True and j["app"] == "broostock"
+
+
+def test_nome_plano_amigavel_e_padrao_antigo():
+    assert apps_config.nome_plano("virejogo", "pacote:black-friday-2026") == "Pacote Black Friday 2026"
+    assert apps_config.nome_plano("virejogo", "pacote:novo-sem-nome") == "Pacote:novo-sem-nome"
+    assert apps_config.nome_plano("broostock", "mensal") == "Mensal"          # BrooStock igual
+    assert apps_config.nome_plano("broostock", None) == "Assinatura"
+
+
+def test_email_licenca_mostra_nome_amigavel(app, world):
+    from datetime import datetime, timedelta
+    from broostore_api.services import email as email_service
+    with app.app_context():
+        assert email_service.enviar_email_licenca("loja@example.test", "Leal", "pacote:black-friday-2026",
+                                                  datetime.utcnow() + timedelta(days=60), "virejogo")
+    html = world.smtp.messages()[-1]["html"]
+    assert "Pacote Black Friday 2026" in html and "Pacote:black" not in html
+
+
+def test_seed_usa_faixa_de_ids_sem_colidir_com_catalogo(app):
+    from tests.helpers import add_produto
+    with app.app_context():
+        add_produto(id=104, nome="Livro do catálogo", preco=1.0)   # produto que veio do catálogo
+    criados = seed_planos_virejogo.main(app=app)
+    ids = [pid for pid, *_ in criados]
+    assert all(i >= 9001 for i in ids) and ids == sorted(ids) and len(set(ids)) == len(ids)
+    assert seed_planos_virejogo.main(app=app) == criados        # rodar de novo mantém os mesmos ids

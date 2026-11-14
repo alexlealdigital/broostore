@@ -44,6 +44,15 @@ APPS = {
             "Compartilhe o link no WhatsApp e no Instagram e coloque o QR Code no balcão.",
             "Valide os cupons dos clientes pelo painel.",
         ],
+        # Nome do plano mostrado ao cliente (e-mails). Sem entrada, usa o rótulo.
+        "planos": {
+            "pacote:teste": "Teste de pagamento",
+            "pacote:black-friday-2026": "Pacote Black Friday 2026",
+            "pacote:natal-2026": "Pacote Natal 2026",
+            "combo:bf-natal-2026": "Combo Black Friday + Natal 2026",
+            "anual": "Anual",
+            "master": "Master",
+        },
     },
     # Exemplo de app novo (descomente e ajuste):
     # "meuapp": {
@@ -102,6 +111,14 @@ def url_login(slug):
 def url_painel(slug):
     cfg = config_ou_generica(slug)
     return cfg["url"].rstrip("/") + cfg["painel_path"]
+
+
+def nome_plano(slug, rotulo):
+    """Nome do plano para o cliente: o do mapa ``planos`` do app, se houver;
+    senão o rótulo com a primeira letra maiúscula (comportamento antigo)."""
+    cfg = APPS.get(normalizar_slug(slug)) or {}
+    nome = (cfg.get("planos") or {}).get(rotulo or "")
+    return nome or (rotulo or "assinatura").capitalize()
 
 
 def origens_cors():
