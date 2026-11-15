@@ -104,3 +104,18 @@ def test_checkout_acompanha_o_pix_e_volta_para_o_app():
     html = (Path(__file__).resolve().parents[1] / "static" / "comprar.html").read_text(encoding="utf-8")
     assert "/status'" in html and "acompanharPagamento(" in html and "Pagamento confirmado!" in html
     assert "x.protocol === 'https:'" in html and "location.href=RETURN_URL" in html
+
+
+def test_checkout_aplica_cupom_digitado_antes_de_cobrar():
+    """Cupom digitado sem tocar em "Aplicar" não pode ser ignorado em silêncio."""
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "static" / "comprar.html").read_text(encoding="utf-8")
+    assert html.count("await garantirCupom()") == 2 and "params.get('cupom')" in html
+
+
+def test_checkout_em_modal_avisa_o_app_so_na_origem_do_return():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "static" / "comprar.html").read_text(encoding="utf-8")
+    assert "params.get('modo') === 'modal'" in html and "postMessage(" in html
+    assert "avisarApp('pago'" in html and "avisarApp('fechar')" in html
+    assert ", ORIGEM_APP)" in html          # nunca postMessage para '*'

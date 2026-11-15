@@ -171,6 +171,7 @@
     const EMAIL_PARAM = (params.get('email') || '').trim();
     const NOME_PARAM = (params.get('nome') || '').trim();
     // Volta para o app só por https e para endereços conhecidos (nada de javascript: ou sites de terceiros)
+    const CUPOM_PARAM = (params.get('cupom') || '').trim().toUpperCase().slice(0, 20);
     const RETURN_URL = (function(u){
       try{
         const x = new URL(u);
@@ -179,6 +180,14 @@
         return ok ? x.href : '';
       }catch(e){ return ''; }
     })(params.get('return') || '');
+    // Modo modal: o app abre este checkout num <iframe> (?modo=modal) e é avisado por
+    // postMessage, só na origem do "return" (que já passou pela lista acima).
+    const EMBUTIDO = params.get('modo') === 'modal' && window.parent !== window;
+    const ORIGEM_APP = RETURN_URL ? new URL(RETURN_URL).origin : '';
+    function avisarApp(tipo, extra){
+      if(EMBUTIDO && ORIGEM_APP){ try{ window.parent.postMessage({ origem:'broostore', tipo, ...(extra||{}) }, ORIGEM_APP); }catch(e){} }
+    }
+    let REF_COBRANCA = '';
     let APP_NOME = '';
     let acompanhamento = null;
 
@@ -266,6 +275,7 @@
           $('r-desconto').textContent='-'+brl(res.calculo.desconto);
           $('r-final').textContent=brl(res.calculo.valor_final);
           setCupomStatus('Cupom '+res.cupom.codigo+' aplicado!','ok');
+          $('produto-preco').innerHTML='<s style="font-size:.6em;opacity:.6;margin-right:6px">'+brl(res.calculo.valor_original)+'</s>'+brl(res.calculo.valor_final);
           $('cupom').disabled=true; btn.textContent='Aplicado'; btn.disabled=true;
         } else {
           setCupomStatus(res.message||'Cupom inválido.','err');
@@ -279,9 +289,19 @@
     function setCupomStatus(t,k){ const s=$('cupom-status'); s.textContent=t; s.className='cupom-status '+k; }
 
     // ===== PIX =====
+    // Cupom digitado mas sem tocar em "Aplicar": aplica agora. Se for inválido, não cobra.
+    async function garantirCupom(){
+      const digitado=$('cupom').value.trim();
+      if(!digitado || cupomId) return true;
+      await aplicarCupom();
+      if(!cupomId){ showMsg('O cupom não foi aceito. Corrija ou apague o cupom para continuar.','err'); return false; }
+      return true;
+    }
+
     async function gerarPix(){
       hideMsg();
       const d=validarDados(); if(!d) return;
+      if(!(await garantirCupom())) return;
       const btn=$('btn-pix-gerar'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> Gerando…';
       try{
         const r=await fetch(API+'/api/cobrancas',{
@@ -307,7 +327,9 @@
         $('pix-codigo').value=res.qr_code_text;
         $('produto-preco').textContent=brl(Number(res.total_cobrado ?? valorFinal));   // valor que será pago, já com cupom
         $('btn-copiar').addEventListener('click', copiarPix);
-        acompanharPagamento(res.cobranca && res.cobranca.external_reference, d.email);
+        REF_COBRANCA = (res.cobranca && res.cobranca.external_reference) || '';
+        avisarApp('pix_gerado', { ref: REF_COBRANCA, valor: res.total_cobrado });
+        acompanharPagamento(REF_COBRANCA, d.email);
       }catch(e){
         showMsg(e.message,'err');
         btn.disabled=false; btn.textContent='Gerar QR Code PIX';
@@ -363,7 +385,12 @@
       $('voltar-link').style.display='none';
       const app=APP_NOME||'a loja';
       const icone='<div class="icone"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>';
-      if(RETURN_URL){
+      if(EMBUTIDO && ORIGEM_APP){
+        $('result').innerHTML=`<div class="confirmado">${icone}
+          <h2>Pagamento confirmado!</h2>
+          <p>Publicando o seu jogo…</p></div>`;
+        setTimeout(()=>avisarApp('pago', { ref: REF_COBRANCA }), 1500);
+      } else if(RETURN_URL){
         $('result').innerHTML=`<div class="confirmado">${icone}
           <h2>Pagamento confirmado!</h2>
           <p>Levando você de volta ao <strong>${escapeHtml(app)}</strong>…</p>
@@ -419,6 +446,7 @@
     async function pagarCartao(){
       hideMsg();
       const d=validarDados(); if(!d) return;
+      if(!(await garantirCupom())) return;
       const btn=$('btn-card-pagar');
       try{
         const c=validarCartao();
@@ -464,8 +492,11 @@
       formatTel($('telefone'));
       $('btn-cupom').addEventListener('click', aplicarCupom);
 
-      // Voltar (antes de pagar): volta para a tela anterior, não para a de confirmação
-      if(history.length>1){ $('voltar-link').addEventListener('click', e=>{ e.preventDefault(); history.back(); }); }
+      // Voltar (antes de pagar): no modal, pede ao app para fechar; fora dele, volta uma tela
+      if(EMBUTIDO && ORIGEM_APP){
+        $('voltar-link').textContent='← Voltar e editar o jogo';
+        $('voltar-link').addEventListener('click', e=>{ e.preventDefault(); avisarApp('fechar'); });
+      } else if(history.length>1){ $('voltar-link').addEventListener('click', e=>{ e.preventDefault(); history.back(); }); }
       else { $('voltar-link').style.display='none'; }
 
       // Pré-preenche nome/email
@@ -489,6 +520,7 @@
         valorOriginal=Number(p.preco); valorFinal=valorOriginal;
         $('produto-nome').textContent=p.nome;
         $('produto-preco').textContent=brl(valorOriginal);
+        if(CUPOM_PARAM){ $('cupom').value=CUPOM_PARAM; aplicarCupom(); }
         if(p.app_nome){
           APP_NOME=p.app_nome;
           document.title=p.app_nome+' — Pagamento Seguro';
