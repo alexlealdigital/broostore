@@ -38,6 +38,12 @@ APPS = {
         "login_path": "/painel/",
         "painel_path": "/painel/",
         "trial_dias": 0,                                  # sem teste grátis: a prévia jogável é no /criar
+        # O Vire Jogo manda o próprio e-mail com o link do jogo e a chave de
+        # acesso ao painel; o da BrooStore vira só o recibo, sem botão de login.
+        "email_licenca_sem_botao": True,
+        "email_licenca_paragrafo": (
+            "Em instantes você recebe um e-mail do <strong>Vire Jogo</strong> com o "
+            "link do seu jogo e a sua <strong>chave de acesso</strong> ao painel."),
         "uso": "o painel e os jogos da sua loja",
         "boas_vindas_passos": [
             "Abra o painel e confira o seu jogo no ar.",

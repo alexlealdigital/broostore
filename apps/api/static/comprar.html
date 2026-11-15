@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assinar BrooStock — Pagamento Seguro</title>
+  <title>Pagamento Seguro — BrooStore</title>
   <style>
     :root{
       --bg:#0a1628; --card:#14213d; --line:#2a3b55; --txt:#e6edf5;
@@ -65,6 +65,22 @@
     .spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;
       border-radius:50%;display:inline-block;animation:r .8s linear infinite;}
     @keyframes r{to{transform:rotate(360deg);}}
+    /* Acompanhamento do pagamento */
+    .passos{list-style:none;padding:0;margin:12px 0 4px;text-align:left;font-size:.9rem;}
+    .passos li{display:flex;gap:10px;align-items:flex-start;margin:8px 0;}
+    .passos b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#04222e;
+      display:flex;align-items:center;justify-content:center;font-size:.8rem;}
+    .btn-sec{width:100%;margin-top:10px;padding:.8rem;border-radius:10px;border:1px solid var(--accent);
+      background:transparent;color:var(--accent);font-weight:800;font-size:.95rem;cursor:pointer;}
+    .espera{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:.8rem;
+      border-radius:10px;background:rgba(243,156,18,.12);border:1px solid var(--proc);color:#f7c873;font-size:.9rem;font-weight:700;}
+    .espera .spin{border-color:rgba(247,200,115,.3);border-top-color:#f7c873;}
+    .confirmado{padding:8px 0;}
+    .confirmado .icone{width:64px;height:64px;border-radius:50%;background:var(--ok);margin:4px auto 10px;
+      display:flex;align-items:center;justify-content:center;}
+    .confirmado h2{color:#5be584;margin:.2rem 0 .4rem;}
+    .confirmado p{margin:.4rem 0;line-height:1.45;}
+    .btn-continuar{background:var(--accent);color:#04222e;text-decoration:none;}
   </style>
 </head>
 <body>
@@ -154,7 +170,17 @@
     const PRODUTO_ID = parseInt(params.get('produto'), 10);
     const EMAIL_PARAM = (params.get('email') || '').trim();
     const NOME_PARAM = (params.get('nome') || '').trim();
-    const RETURN_URL = params.get('return') || '';
+    // Volta para o app só por https e para endereços conhecidos (nada de javascript: ou sites de terceiros)
+    const RETURN_URL = (function(u){
+      try{
+        const x = new URL(u);
+        const ok = x.protocol === 'https:' &&
+          (x.hostname.endsWith('.netlify.app') || x.hostname.endsWith('.onrender.com'));
+        return ok ? x.href : '';
+      }catch(e){ return ''; }
+    })(params.get('return') || '');
+    let APP_NOME = '';
+    let acompanhamento = null;
 
     let valorOriginal = 0, valorFinal = 0, cupomId = null;
     let mpInstance = null, paymentMethodId = null, issuerId = null;
@@ -265,15 +291,90 @@
         const res=await r.json();
         if(!r.ok) throw new Error(res.message||'Erro ao gerar PIX.');
         $('form-area').style.display='none';
+        $('voltar-link').style.display='none';
         $('result').innerHTML=`
           <h2 style="color:var(--ok);margin:.2rem 0;">Pague com PIX</h2>
+          <ol class="passos">
+            <li><b>1</b><span>Abra o app do seu banco e escolha <strong>Pix</strong>.</span></li>
+            <li><b>2</b><span>Leia o QR Code ou use <strong>Pix Copia e Cola</strong> com o código abaixo.</span></li>
+            <li><b>3</b><span>Pague e <strong>volte para esta tela</strong>: ela confirma sozinha.</span></li>
+          </ol>
           <div class="qrbox"><img src="data:image/jpeg;base64,${res.qr_code_base64}" alt="QR Code PIX"></div>
-          <p style="margin:6px 0;font-weight:700;">PIX Copia e Cola:</p>
-          <textarea readonly onclick="this.select();document.execCommand('copy');">${res.qr_code_text}</textarea>
-          <p class="nota">Assim que o pagamento for confirmado, a licença é ativada e você recebe um e-mail. Pode levar alguns instantes.</p>`;
+          <textarea id="pix-codigo" readonly aria-label="Código Pix Copia e Cola"></textarea>
+          <button type="button" class="btn-sec" id="btn-copiar">Copiar código Pix</button>
+          <div class="espera" id="espera" role="status" aria-live="polite"><span class="spin"></span><span id="espera-texto">Aguardando o pagamento…</span></div>
+          <p class="nota">Pode fechar esta tela se quiser: a confirmação também chega no e-mail <strong>${escapeHtml(d.email)}</strong>.</p>`;
+        $('pix-codigo').value=res.qr_code_text;
+        $('produto-preco').textContent=brl(Number(res.total_cobrado ?? valorFinal));   // valor que será pago, já com cupom
+        $('btn-copiar').addEventListener('click', copiarPix);
+        acompanharPagamento(res.cobranca && res.cobranca.external_reference, d.email);
       }catch(e){
         showMsg(e.message,'err');
         btn.disabled=false; btn.textContent='Gerar QR Code PIX';
+      }
+    }
+
+    function escapeHtml(t){
+      return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function copiarPix(){
+      const campo=$('pix-codigo'), btn=$('btn-copiar');
+      try{ await navigator.clipboard.writeText(campo.value); }
+      catch(e){ campo.select(); try{ document.execCommand('copy'); }catch(_){} }
+      btn.textContent='Código copiado!';
+      setTimeout(()=>{ btn.textContent='Copiar código Pix'; }, 2500);
+    }
+
+    // ===== Acompanhar o pagamento até confirmar =====
+    // Consulta o status a cada 4 s por até 30 min. Quando o pagamento cai,
+    // mostra a confirmação e, se veio de um app (return), leva o cliente de volta.
+    function acompanharPagamento(ref, email){
+      if(!ref) return;
+      const inicio=Date.now(), LIMITE=30*60*1000;
+      const passo=async ()=>{
+        try{
+          const r=await fetch(API+'/api/cobrancas/'+encodeURIComponent(ref)+'/status',{cache:'no-store'});
+          if(r.ok){
+            const j=await r.json();
+            if(j.pago){ mostrarConfirmado(email); return; }
+            if(j.status==='rejected'||j.status==='cancelled'){
+              $('espera').className='msg err'; $('espera').style.display='block';
+              $('espera').textContent='O pagamento não foi concluído. Gere um novo Pix para tentar de novo.';
+              return;
+            }
+          }
+        }catch(e){ /* rede instável: tenta de novo no próximo ciclo */ }
+        if(Date.now()-inicio > LIMITE){
+          $('espera-texto').innerHTML='Ainda não recebemos a confirmação. Se você já pagou, ela chega no seu e-mail em alguns minutos.';
+          const b=document.createElement('button'); b.type='button'; b.className='btn-sec'; b.textContent='Verificar de novo';
+          b.onclick=()=>{ b.remove(); $('espera-texto').textContent='Aguardando o pagamento…'; acompanharPagamento(ref, email); };
+          $('espera').after(b);
+          return;
+        }
+        acompanhamento=setTimeout(passo, 4000);
+      };
+      acompanhamento=setTimeout(passo, 4000);
+    }
+
+    function mostrarConfirmado(email){
+      if(acompanhamento) clearTimeout(acompanhamento);
+      $('form-area').style.display='none';
+      $('voltar-link').style.display='none';
+      const app=APP_NOME||'a loja';
+      const icone='<div class="icone"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>';
+      if(RETURN_URL){
+        $('result').innerHTML=`<div class="confirmado">${icone}
+          <h2>Pagamento confirmado!</h2>
+          <p>Levando você de volta ao <strong>${escapeHtml(app)}</strong>…</p>
+          <a class="btn-main btn-continuar" href="${escapeHtml(RETURN_URL)}">Continuar</a>
+          <p class="nota">Também enviamos a confirmação para <strong>${escapeHtml(email||'o seu e-mail')}</strong>.</p></div>`;
+        setTimeout(()=>{ location.href=RETURN_URL; }, 2500);
+      } else {
+        $('result').innerHTML=`<div class="confirmado">${icone}
+          <h2>Pagamento confirmado!</h2>
+          <p>Enviamos para <strong>${escapeHtml(email||'o seu e-mail')}</strong> tudo o que você precisa para começar.</p>
+          <p class="nota">Não chegou? Confira a caixa de spam ou promoções.</p></div>`;
       }
     }
 
@@ -344,9 +445,7 @@
         const res=await r.json();
         if(!r.ok) throw new Error(res.message||res.mensagem||'Pagamento recusado.');
         if(res.status==='approved'){
-          $('form-area').style.display='none';
-          $('result').innerHTML=`<h2 style="color:var(--ok);">Pagamento aprovado!</h2>
-            <p class="nota">${res.mensagem||'Sua licença foi ativada. Você receberá um e-mail de confirmação.'}</p>`;
+          mostrarConfirmado(d.email);
         } else if(res.status==='in_process'){
           showMsg(res.mensagem||'Pagamento em análise.','proc');
           btn.disabled=false; btn.textContent='Pagar com Cartão';
@@ -365,8 +464,8 @@
       formatTel($('telefone'));
       $('btn-cupom').addEventListener('click', aplicarCupom);
 
-      // Voltar
-      if(RETURN_URL){ $('voltar-link').href=RETURN_URL; }
+      // Voltar (antes de pagar): volta para a tela anterior, não para a de confirmação
+      if(history.length>1){ $('voltar-link').addEventListener('click', e=>{ e.preventDefault(); history.back(); }); }
       else { $('voltar-link').style.display='none'; }
 
       // Pré-preenche nome/email
@@ -374,10 +473,8 @@
       if(EMAIL_PARAM){
         $('email').value=EMAIL_PARAM;
         $('email').readOnly=true;
-        $('email-nota').textContent='Vinculado à sua conta BrooStock.';
-      } else {
-        $('email-nota').textContent='Use o mesmo e-mail da sua conta BrooStock.';
       }
+      $('email-nota').textContent='';   // preenchida quando o produto carrega (diz de qual app é a conta)
 
       if(!PRODUTO_ID){
         $('produto-nome').textContent='Produto não informado';
@@ -392,6 +489,15 @@
         valorOriginal=Number(p.preco); valorFinal=valorOriginal;
         $('produto-nome').textContent=p.nome;
         $('produto-preco').textContent=brl(valorOriginal);
+        if(p.app_nome){
+          APP_NOME=p.app_nome;
+          document.title=p.app_nome+' — Pagamento Seguro';
+          $('email-nota').textContent=EMAIL_PARAM
+            ? 'Vinculado à sua conta '+p.app_nome+'.'
+            : 'Use o mesmo e-mail da sua conta '+p.app_nome+'.';
+        } else {
+          $('email-nota').textContent='Enviamos a compra para este e-mail.';
+        }
       }catch(e){
         $('produto-nome').textContent='Erro ao carregar o produto';
         $('produto-preco').textContent='—';

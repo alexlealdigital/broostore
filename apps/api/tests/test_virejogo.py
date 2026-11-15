@@ -68,3 +68,39 @@ def test_seed_usa_faixa_de_ids_sem_colidir_com_catalogo(app):
     ids = [pid for pid, *_ in criados]
     assert all(i >= 9001 for i in ids) and ids == sorted(ids) and len(set(ids)) == len(ids)
     assert seed_planos_virejogo.main(app=app) == criados        # rodar de novo mantém os mesmos ids
+
+
+def test_email_licenca_virejogo_e_recibo_sem_botao_de_login(app, world):
+    from datetime import datetime, timedelta
+    from broostore_api.services import email as email_service
+    with app.app_context():
+        assert email_service.enviar_email_licenca("loja@example.test", "Leal", "pacote:black-friday-2026",
+                                                  datetime.utcnow() + timedelta(days=60), "virejogo")
+    html = world.smtp.messages()[-1]["html"]
+    assert "chave de acesso" in html and "Abrir o Vire Jogo" not in html and "/painel/" not in html
+
+
+def test_email_licenca_broostock_continua_com_botao(app, world):
+    from datetime import datetime, timedelta
+    from broostore_api.services import email as email_service
+    with app.app_context():
+        assert email_service.enviar_email_licenca("loja@example.test", "Leal", "mensal",
+                                                  datetime.utcnow() + timedelta(days=30), "broostock")
+    html = world.smtp.messages()[-1]["html"]
+    assert "Abrir o BrooStock" in html and "mesmo e-mail desta compra" in html
+
+
+def test_produto_de_app_informa_o_app_ao_checkout(client, app):
+    seed_planos_virejogo.main(app=app)
+    with app.app_context():
+        pid = Produto.query.filter_by(nome="Vire Jogo — Teste de pagamento").one().id
+    j = client.get(f"/api/produto/{pid}").get_json()
+    assert j["app"] == "virejogo" and j["app_nome"] == "Vire Jogo" and j["preco"] == 1.0
+
+
+def test_checkout_acompanha_o_pix_e_volta_para_o_app():
+    """comprar.html confirma o Pix sozinho e só volta para endereços https conhecidos."""
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "static" / "comprar.html").read_text(encoding="utf-8")
+    assert "/status'" in html and "acompanharPagamento(" in html and "Pagamento confirmado!" in html
+    assert "x.protocol === 'https:'" in html and "location.href=RETURN_URL" in html

@@ -3,8 +3,9 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
+from .. import apps_config
 from ..extensions import db
-from ..models import Produto
+from ..models import PlanoAssinatura, Produto
 from ..services import supabase_rest
 
 logger = logging.getLogger("broostore")
@@ -19,13 +20,19 @@ def get_produto(produto_id):
         produto = db.session.get(Produto, produto_id)
         if not produto:
             return jsonify({"status": "error", "message": "Produto não encontrado."}), 404
-        return jsonify({
+        dados = {
             "status": "success",
             "id": produto.id,
             "nome": produto.nome,
             "preco": produto.preco,
             "tipo": produto.tipo,
-        }), 200
+        }
+        # Plano de app (assinatura): diz ao checkout de qual app é a conta
+        plano = db.session.get(PlanoAssinatura, produto.id)
+        if plano:
+            dados["app"] = plano.app_slug
+            dados["app_nome"] = apps_config.config_ou_generica(plano.app_slug)["nome"]
+        return jsonify(dados), 200
     except Exception as e:
         logger.error(f"ERRO (GET PRODUTO): {str(e)}")
         return jsonify({"status": "error", "message": "Falha ao carregar o produto."}), 500

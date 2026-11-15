@@ -315,8 +315,18 @@ def enviar_email_licenca(destinatario, nome_cliente, rotulo_plano, expira_em, ap
 
     validade_str = expira_em.strftime("%d/%m/%Y")
     plano_str = apps_config.nome_plano(app_slug, rotulo_plano)
-    nome_app = apps_config.config_ou_generica(app_slug)["nome"]
+    cfg_app = apps_config.config_ou_generica(app_slug)
+    nome_app = cfg_app["nome"]
     assunto = f"{nome_app}: Sua licença está ativa! 🚀"
+    # App que entrega o acesso pelo próprio e-mail (ex.: Vire Jogo manda o link
+    # do jogo e a chave de acesso): aqui vai só o recibo, sem botão de login.
+    paragrafo_acesso = cfg_app.get("email_licenca_paragrafo") or (
+        f"Acesse o {nome_app} com o <strong>mesmo e-mail desta compra</strong> "
+        f"({destinatario}) para usar a ferramenta liberada.")
+    botao_acesso = "" if cfg_app.get("email_licenca_sem_botao") else (
+        f'<p style="text-align:center;margin:22px 0;"><a href="{apps_config.url_login(app_slug)}" '
+        f'style="background:#15bcd6;color:#012;text-decoration:none;font-weight:bold;padding:12px 22px;'
+        f'border-radius:8px;display:inline-block;">Abrir o {nome_app}</a></p>')
     corpo_html = f"""<!DOCTYPE html>
 <html><body style="font-family:Arial,sans-serif;background:#0d1b2a;color:#e0e6ed;padding:24px;">
   <div style="max-width:560px;margin:0 auto;background:#14213d;border-radius:12px;padding:28px;">
@@ -327,8 +337,8 @@ def enviar_email_licenca(destinatario, nome_cliente, rotulo_plano, expira_em, ap
       <p style="margin:4px 0;">Plano: <strong>{plano_str}</strong></p>
       <p style="margin:4px 0;">Válida até: <strong>{validade_str}</strong></p>
     </div>
-    <p>Acesse o {nome_app} com o <strong>mesmo e-mail desta compra</strong> ({destinatario}) para usar a ferramenta liberada.</p>
-    <p style="text-align:center;margin:22px 0;"><a href="{apps_config.url_login(app_slug)}" style="background:#15bcd6;color:#012;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px;display:inline-block;">Abrir o {nome_app}</a></p>
+    <p>{paragrafo_acesso}</p>
+    {botao_acesso}
     <p style="font-size:0.85em;color:#9fb0c3;">Quando a licença estiver perto de expirar, avisaremos por e-mail para você renovar.</p>
   </div>
 </body></html>"""
