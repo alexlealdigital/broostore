@@ -55,6 +55,8 @@ APPS = {
             "pacote:teste": "Teste de pagamento",
             "pacote:black-friday-2026": "Pacote Black Friday 2026",
             "pacote:natal-2026": "Pacote Natal 2026",
+            "pacote:pet-2026": "Pula Pet: jogo do seu pet",
+            "pacote:piloto-2026": "Acelera, Piloto!: seu jogo de moto",
             "combo:bf-natal-2026": "Combo Black Friday + Natal 2026",
             "anual": "Anual",
             "master": "Master",
