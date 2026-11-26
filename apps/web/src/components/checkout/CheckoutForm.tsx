@@ -6,19 +6,11 @@ import { useCardForm } from '@/hooks/useCardForm';
 import type { CheckoutProduct } from '@/hooks/useCheckoutProduct';
 import { useCheckoutPayment } from '@/hooks/useCheckoutPayment';
 import { useCoupon } from '@/hooks/useCoupon';
-import { useFrete } from '@/hooks/useFrete';
 import { loadMercadoPagoSdk } from '@/lib/mercadopago';
-import {
-  validateAddress,
-  validateCustomer,
-  type CustomerForm,
-  type FieldErrors,
-} from '@/lib/checkoutValidation';
+import { validateCustomer, type CustomerForm, type FieldErrors } from '@/lib/checkoutValidation';
 import type { BasePaymentInput } from '@/lib/checkoutPayload';
-import { formatBRL, onlyDigits } from '@/lib/format';
-import { lookupCep } from '@/lib/viacep';
+import { formatBRL } from '@/lib/format';
 import { computeTotals } from '@/lib/totals';
-import type { Endereco } from '@/types';
 import { CardFields } from './CardFields';
 import { CouponSection } from './CouponSection';
 import { CustomerSection } from './CustomerSection';
@@ -27,7 +19,6 @@ import { PaymentReview, PaymentSuccess } from './PaymentSuccess';
 import { PaymentTabs, type PaymentMethod } from './PaymentTabs';
 import { PixPayment } from './PixPayment';
 import { Section } from './Section';
-import { ShippingSection } from './ShippingSection';
 import { SlowNotice } from './SlowNotice';
 
 export interface CheckoutPrefill {
@@ -41,28 +32,20 @@ interface Props {
   returnUrl: string | null;
 }
 
-const EMPTY_ADDRESS: Endereco = { cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', estado: '' };
-
 export function CheckoutForm({ product, prefill, returnUrl }: Props) {
-  const fisico = product.area === 'fisicos';
   const formRef = useRef<HTMLFormElement>(null);
 
   const [customer, setCustomer] = useState<CustomerForm>({ nome: prefill.nome, email: prefill.email ?? '', telefone: '' });
-  const [address, setAddress] = useState<Endereco>(EMPTY_ADDRESS);
   const [method, setMethod] = useState<PaymentMethod>('pix');
   const [customerErrors, setCustomerErrors] = useState<FieldErrors>({});
-  const [addressErrors, setAddressErrors] = useState<FieldErrors>({});
-  const [freteError, setFreteError] = useState<string | undefined>();
-  const [cepStatus, setCepStatus] = useState<'idle' | 'loading' | 'not-found' | 'error' | 'found'>('idle');
 
   const coupon = useCoupon(product.id, product.price);
-  const frete = useFrete(fisico ? product.id : null);
   const payment = useCheckoutPayment();
 
   const appliedCoupon = coupon.state.status === 'applied' ? coupon.state : null;
   const totals = useMemo(
-    () => computeTotals(product.price, appliedCoupon?.calculo ?? null, fisico ? frete.selected : null),
-    [product.price, appliedCoupon, fisico, frete.selected],
+    () => computeTotals(product.price, appliedCoupon?.calculo ?? null),
+    [product.price, appliedCoupon],
   );
 
   const cardActive = method === 'cartao' && !payment.result;
@@ -73,46 +56,9 @@ export function CheckoutForm({ product, prefill, returnUrl }: Props) {
     if (cardActive) void loadMercadoPagoSdk().catch(() => undefined);
   }, [cardActive]);
 
-  /* ---------- CEP: ViaCEP + cotacao de frete ---------- */
-  const cepDigits = onlyDigits(address.cep);
-  const { quote, clear: clearFrete } = frete;
-  useEffect(() => {
-    if (!fisico) return;
-    if (cepDigits.length !== 8) {
-      clearFrete();
-      setCepStatus('idle');
-      return;
-    }
-    const controller = new AbortController();
-    setCepStatus('loading');
-    setFreteError(undefined);
-    void quote(cepDigits);
-    lookupCep(cepDigits, { signal: controller.signal })
-      .then((found) => {
-        if (controller.signal.aborted) return;
-        if (!found) {
-          setCepStatus('not-found');
-          return;
-        }
-        setCepStatus('found');
-        setAddress((a) => ({ ...a, rua: found.rua || a.rua, bairro: found.bairro || a.bairro, cidade: found.cidade || a.cidade, estado: found.estado || a.estado }));
-        setAddressErrors((e) => ({ ...e, rua: '', bairro: '', cidade: '', estado: '', cep: '' }));
-        if (document.activeElement?.id === 'ck-cep') document.getElementById('ck-numero')?.focus();
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCepStatus('error');
-      });
-    return () => controller.abort();
-  }, [cepDigits, fisico, quote, clearFrete]);
-
   const setCustomerField = useCallback((field: keyof CustomerForm, value: string) => {
     setCustomer((c) => ({ ...c, [field]: value }));
     setCustomerErrors((e) => (e[field] ? { ...e, [field]: '' } : e));
-  }, []);
-
-  const setAddressField = useCallback((field: keyof Endereco, value: string) => {
-    setAddress((a) => ({ ...a, [field]: value }));
-    setAddressErrors((e) => (e[field] ? { ...e, [field]: '' } : e));
   }, []);
 
   const focusFirstInvalid = () => {
@@ -129,18 +75,9 @@ export function CheckoutForm({ product, prefill, returnUrl }: Props) {
     payment.setError(null);
 
     const cErr = validateCustomer(customer);
-    const aErr = fisico ? validateAddress(address) : {};
-    const fErr = fisico && !frete.selected && !aErr.cep ? 'Escolha uma opção de frete para continuar.' : undefined;
     setCustomerErrors(cErr);
-    setAddressErrors(aErr);
-    setFreteError(fErr);
-    if (Object.keys(cErr).length > 0 || Object.keys(aErr).length > 0) {
+    if (Object.keys(cErr).length > 0) {
       focusFirstInvalid();
-      return;
-    }
-    if (fErr || (fisico && !frete.selected)) {
-      if (!fErr) setFreteError('Aguarde o cálculo do frete e escolha uma opção.');
-      document.getElementById('frete-label')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
 
@@ -148,10 +85,6 @@ export function CheckoutForm({ product, prefill, returnUrl }: Props) {
       productId: product.id,
       customer,
       cupomId: appliedCoupon?.cupom.id ?? null,
-      shipping:
-        fisico && frete.selected
-          ? { endereco: { ...address, cep: address.cep }, frete: frete.selected.preco, freteServicoId: frete.selected.id }
-          : null,
     };
 
     if (method === 'pix') {
@@ -215,30 +148,11 @@ export function CheckoutForm({ product, prefill, returnUrl }: Props) {
               />
             </Section>
 
-            {fisico && (
-              <Section step={2} title="Entrega">
-                <ShippingSection
-                  address={address}
-                  errors={addressErrors}
-                  onChange={setAddressField}
-                  cepStatus={cepStatus}
-                  frete={frete.state}
-                  freteSlow={frete.slow}
-                  selectedId={frete.selectedId}
-                  onSelect={(id) => {
-                    frete.select(id);
-                    setFreteError(undefined);
-                  }}
-                  freteError={freteError}
-                />
-              </Section>
-            )}
-
-            <Section step={fisico ? 3 : 2} title="Cupom de desconto">
+            <Section step={2} title="Cupom de desconto">
               <CouponSection state={coupon.state} slow={coupon.slow} onApply={(c) => void coupon.apply(c)} onRemove={coupon.remove} />
             </Section>
 
-            <Section step={fisico ? 4 : 3} title="Pagamento">
+            <Section step={3} title="Pagamento">
               <PaymentTabs value={method} onChange={(m) => { setMethod(m); payment.setError(null); }} />
 
               <div className="mt-5">
@@ -308,7 +222,6 @@ export function CheckoutForm({ product, prefill, returnUrl }: Props) {
           product={product}
           totals={totals}
           couponCode={appliedCoupon?.cupom.codigo}
-          frete={fisico ? frete.selected : null}
         />
       </div>
     </div>

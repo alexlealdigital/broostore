@@ -104,27 +104,6 @@ describe('api client', () => {
     await expect(promise).rejects.toMatchObject({ kind: 'aborted' });
   });
 
-  describe('cotarFrete', () => {
-    it('devolve opcoes parseadas e ordenadas', async () => {
-      const fetchImpl = vi.fn(async () =>
-        jsonResponse({ status: 'success', opcoes: [{ id: 2, empresa: 'A', nome: 'Rapido', preco: 50, prazo: 2 }, { id: 1, empresa: 'A', nome: 'Barato', preco: 20, prazo: 7 }] }),
-      );
-      const api = createApiClient({ baseUrl: BASE, fetchImpl: fetchImpl as unknown as typeof fetch });
-      const opts = await api.cotarFrete('01310100', 5);
-      expect(opts.map((o) => o.id)).toEqual(['1', '2']);
-      const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-      expect(JSON.parse(init.body as string)).toEqual({ cep_destino: '01310100', product_id: 5 });
-    });
-    it('lista vazia vira erro com mensagem amigavel', async () => {
-      const api = createApiClient({ baseUrl: BASE, fetchImpl: (async () => jsonResponse({ status: 'success', opcoes: [] })) as unknown as typeof fetch });
-      await expect(api.cotarFrete('01310100', 5)).rejects.toMatchObject({ message: 'Nenhuma opção de frete para este CEP.' });
-    });
-    it('propaga a mensagem do servidor em erro HTTP', async () => {
-      const api = createApiClient({ baseUrl: BASE, fetchImpl: (async () => jsonResponse({ status: 'error', message: 'Produto sem medidas cadastradas: peso_kg.' }, 422)) as unknown as typeof fetch });
-      await expect(api.cotarFrete('01310100', 5)).rejects.toMatchObject({ status: 422, message: 'Produto sem medidas cadastradas: peso_kg.' });
-    });
-  });
-
   describe('statusCobranca (endpoint aditivo)', () => {
     it('le {status, pago}', async () => {
       const api = createApiClient({ baseUrl: BASE, fetchImpl: (async () => jsonResponse({ status: 'approved', pago: true })) as unknown as typeof fetch });

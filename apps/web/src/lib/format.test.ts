@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   discountPercent,
   formatBRL,
-  formatCEP,
   formatCPF,
   formatCardNumber,
   formatExpiry,
@@ -69,11 +68,6 @@ describe('mascaras', () => {
     expect(formatPhone('119')).toBe('(11) 9');
     expect(formatPhone('1')).toBe('(1');
     expect(formatPhone('')).toBe('');
-  });
-  it('CEP', () => {
-    expect(formatCEP('01310100')).toBe('01310-100');
-    expect(formatCEP('01310')).toBe('01310');
-    expect(formatCEP('0131010099')).toBe('01310-100');
   });
   it('cartao e validade', () => {
     expect(formatCardNumber('4111111111111111')).toBe('4111 1111 1111 1111');

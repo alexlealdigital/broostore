@@ -2,14 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildCardPayload, buildPixPayload } from './checkoutPayload';
 
 const customer = { nome: ' Ana Souza ', email: ' ana@ex.com ', telefone: '(11) 99999-8888' };
-const shipping = {
-  endereco: { cep: '01310-100', rua: 'Av. Paulista', numero: '1000', complemento: '', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP' },
-  frete: 21.9,
-  freteServicoId: '1',
-};
-
 describe('buildPixPayload', () => {
-  it('digital: campos basicos, sem endereco/frete', () => {
+  it('so campos basicos: a loja e 100% digital (sem endereco/frete)', () => {
     expect(buildPixPayload({ productId: 3, customer, cupomId: null })).toEqual({
       email: 'ana@ex.com',
       nome: 'Ana Souza',
@@ -18,10 +12,6 @@ describe('buildPixPayload', () => {
       cupom_id: null,
     });
   });
-  it('fisico: inclui endereco, frete, servico e cep_destino', () => {
-    const p = buildPixPayload({ productId: 3, customer, cupomId: 9, shipping });
-    expect(p).toMatchObject({ cupom_id: 9, endereco: shipping.endereco, frete: 21.9, frete_servico_id: '1', cep_destino: '01310-100' });
-  });
 });
 
 describe('buildCardPayload', () => {
@@ -29,7 +19,6 @@ describe('buildCardPayload', () => {
     productId: 3,
     customer,
     cupomId: null,
-    shipping,
     token: 'tok_123',
     paymentMethodId: 'visa',
     issuerId: 25,

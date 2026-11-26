@@ -13,7 +13,7 @@ import { execSync } from 'node:child_process';
 import { deflateSync } from 'node:zlib';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { freteOptions, products, reviews } from './mock-data.mjs';
+import { products, reviews } from './mock-data.mjs';
 
 async function loadPlaywright() {
   try {
@@ -170,10 +170,9 @@ export async function installMocks(context, opts = {}) {
           })
         : json(route, { status: 'error', message: 'Cupom não encontrado' }, 404);
     }
-    if (p === '/api/cotar-frete') return json(route, { status: 'success', opcoes: freteOptions, total_disponivel: 6 });
     if (p === '/api/cobrancas') {
       const product = products.find((x) => x.id === body.product_id);
-      const total = (product?.price ?? 50) + (body.frete ?? 0);
+      const total = product?.price ?? 50;
       return json(
         route,
         {
@@ -261,8 +260,6 @@ async function main() {
     await shot('02-loja-todos', { wait: 'article' });
     await go('/loja?area=digitais');
     await shot('03-loja-digitais', { wait: 'article' });
-    await go('/loja?area=fisicos');
-    await shot('04-loja-fisicos', { wait: 'article' });
     await go('/loja?area=aplicativos');
     await shot('05-loja-aplicativos', { wait: 'article' });
     await go('/loja?q=zzzz');
@@ -270,8 +267,8 @@ async function main() {
 
     await go('/produto/1');
     await shot('07-produto-digital', { wait: 'h1' });
-    await go('/produto/7');
-    await shot('08-produto-fisico', { wait: 'h1' });
+    await go('/produto/8');
+    await shot('08-produto-hq', { wait: 'h1' });
     await go('/produto/12');
     await shot('09-produto-app', { wait: 'h1' });
 
@@ -288,15 +285,6 @@ async function main() {
     state.statusPaid = true;
     await page.waitForSelector('text=Pagamento confirmado', { timeout: 15000 });
     await shot('12-checkout-pago');
-
-    await go('/comprar/7');
-    await page.fill('#ck-nome', 'Ana Souza');
-    await page.fill('#ck-email', 'ana@exemplo.com');
-    await page.fill('#ck-telefone', '11999998888');
-    await page.fill('#ck-cep', '01310100');
-    await page.waitForSelector('input[name="frete"]');
-    await page.fill('#ck-numero', '1000');
-    await shot('13-checkout-fisico-frete', { wait: '#ck-numero' });
 
     await go('/comprar?produto=12&email=cliente%40broostock.com&nome=Cliente%20App&return=https%3A%2F%2Fbrootechstock.netlify.app%2F');
     await page.waitForSelector('#ck-nome');

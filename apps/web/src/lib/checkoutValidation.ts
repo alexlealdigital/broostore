@@ -1,7 +1,6 @@
 /** Validacao dos formularios do checkout (funcoes puras). Chaves de erro = campo. */
 import { onlyDigits } from './format';
-import { isCPF, isCvv, isCEP, isEmail, isFullName, isLuhnValid, isPhone, parseExpiry, UFS, type ParsedExpiry } from './validators';
-import type { Endereco } from '@/types';
+import { isCPF, isCvv, isEmail, isFullName, isLuhnValid, isPhone, parseExpiry, type ParsedExpiry } from './validators';
 
 export type FieldErrors = Record<string, string>;
 
@@ -24,17 +23,6 @@ export function validateCustomer(c: CustomerForm): FieldErrors {
   if (!isFullName(c.nome)) e.nome = 'Informe seu nome completo.';
   if (!isEmail(c.email)) e.email = 'Informe um e-mail válido.';
   if (!isPhone(c.telefone)) e.telefone = 'Informe um telefone com DDD.';
-  return e;
-}
-
-export function validateAddress(a: Endereco): FieldErrors {
-  const e: FieldErrors = {};
-  if (!isCEP(a.cep)) e.cep = 'Informe um CEP com 8 dígitos.';
-  if (!a.rua.trim()) e.rua = 'Informe a rua.';
-  if (!a.numero.trim()) e.numero = 'Informe o número.';
-  if (!a.bairro.trim()) e.bairro = 'Informe o bairro.';
-  if (!a.cidade.trim()) e.cidade = 'Informe a cidade.';
-  if (!(UFS as readonly string[]).includes(a.estado.trim().toUpperCase())) e.estado = 'Selecione o estado.';
   return e;
 }
 

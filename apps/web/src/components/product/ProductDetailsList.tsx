@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, Clock, Ruler, Weight, type LucideIcon } from 'lucide-react';
+import { BookOpen, type LucideIcon } from 'lucide-react';
 import type { Product } from '@/types';
 
 interface Row {
@@ -11,18 +11,6 @@ interface Row {
 export function ProductDetailsList({ product }: { product: Product }) {
   const rows: Row[] = [];
   if (product.paginas) rows.push({ icon: BookOpen, label: 'Páginas', value: product.paginas });
-
-  if (product.area === 'fisicos') {
-    const peso = product.peso ?? (product.pesoKg ? `${String(product.pesoKg).replace('.', ',')} kg` : null);
-    if (peso) rows.push({ icon: Weight, label: 'Peso', value: peso });
-
-    const { alturaCm: a, larguraCm: l, comprimentoCm: c } = product;
-    const dims = product.dimensoes ?? (a && l && c ? `${c} x ${l} x ${a} cm` : null);
-    if (dims) rows.push({ icon: Ruler, label: 'Dimensões', value: dims });
-
-    if (product.prazoProducao) rows.push({ icon: Clock, label: 'Prazo de produção', value: product.prazoProducao });
-    if (product.estoque) rows.push({ icon: Boxes, label: 'Estoque', value: `${product.estoque} em estoque` });
-  }
 
   if (rows.length === 0) return null;
   return (

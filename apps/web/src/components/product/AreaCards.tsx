@@ -7,14 +7,13 @@ import type { Area } from '@/types';
 
 const accents: Record<Area, { icon: string; ring: string; chip: string }> = {
   digitais: { icon: 'bg-brand-600 text-white', ring: 'hover:border-brand-300', chip: 'text-brand-700' },
-  fisicos: { icon: 'bg-accent-500 text-ink', ring: 'hover:border-accent-400', chip: 'text-accent-700' },
   aplicativos: { icon: 'bg-violet-600 text-white', ring: 'hover:border-violet-300', chip: 'text-violet-700' },
 };
 
-/** Tres entradas grandes para as areas da loja. */
+/** Entradas grandes para as areas da loja (digitais e apps/jogos). */
 export function AreaCards({ counts }: { counts?: Record<Area, number> }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-3">
+    <ul className="grid gap-4 md:grid-cols-2">
       {AREAS.map((area) => {
         const info = AREA_INFO[area];
         const Icon = info.icon;

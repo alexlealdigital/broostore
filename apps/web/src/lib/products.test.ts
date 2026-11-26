@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { distributionOf, isVisible, normalizeProduct, normalizeProducts, summarizeRatings } from './products';
 
-describe('isVisible (mesma regra do site antigo)', () => {
-  it('so esconde active === false e o id 99', () => {
+describe('isVisible', () => {
+  it('esconde active === false e o id 99 (regra do site antigo)', () => {
     expect(isVisible({ id: 1, active: true })).toBe(true);
     expect(isVisible({ id: 1, active: null })).toBe(true);
     expect(isVisible({ id: 1 })).toBe(true);
     expect(isVisible({ id: 1, active: false })).toBe(false);
     expect(isVisible({ id: 99, active: true })).toBe(false);
     expect(isVisible({ id: '99' })).toBe(false);
+  });
+  it('loja 100% digital: produto fisico nunca aparece, mesmo ativo', () => {
+    expect(isVisible({ id: 1, active: true, tipo: 'fisico' })).toBe(false);
+    expect(isVisible({ id: 1, tipo: ' FISICO ' })).toBe(false);
+    expect(isVisible({ id: 1, tipo: 'ebook' })).toBe(true);
+    expect(isVisible({ id: 1, tipo: 'game' })).toBe(true);
   });
 });
 
@@ -24,9 +30,7 @@ describe('normalizeProduct', () => {
       category: 'Politica',
       descricao: 'desc',
       classificacao: '12',
-      tipo: ' FISICO ',
-      frete: '10',
-      peso_kg: 0.4,
+      tipo: ' GAME ',
     });
     expect(p).toMatchObject({
       id: 5,
@@ -35,10 +39,8 @@ describe('normalizeProduct', () => {
       originalPrice: 49.9,
       imageUrl: 'https://img/x.png',
       classificacao: '12',
-      tipo: 'fisico',
-      area: 'fisicos',
-      frete: 10,
-      pesoKg: 0.4,
+      tipo: 'game',
+      area: 'aplicativos',
     });
   });
 
@@ -54,8 +56,6 @@ describe('normalizeProduct', () => {
       classificacao: 'L',
       tipo: 'ebook',
       area: 'digitais',
-      pesoKg: null,
-      estoque: null,
       paginas: null,
     });
   });
@@ -77,8 +77,8 @@ describe('normalizeProduct', () => {
 });
 
 describe('normalizeProducts', () => {
-  it('remove inativos e o id 99, aceita null', () => {
-    const list = normalizeProducts([{ id: 1, active: true }, { id: 2, active: false }, { id: 99 }, { id: 3 }]);
+  it('remove inativos, o id 99 e produtos fisicos; aceita null', () => {
+    const list = normalizeProducts([{ id: 1, active: true }, { id: 2, active: false }, { id: 99 }, { id: 3 }, { id: 4, tipo: 'fisico' }]);
     expect(list.map((p) => p.id)).toEqual([1, 3]);
     expect(normalizeProducts(null)).toEqual([]);
   });

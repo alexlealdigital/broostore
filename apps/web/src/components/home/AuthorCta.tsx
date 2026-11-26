@@ -3,7 +3,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
 const POINTS = [
-  { icon: PenLine, text: 'Publique ebooks, produtos físicos, games e apps' },
+  { icon: PenLine, text: 'Publique ebooks, audiolivros, HQs, games e apps' },
   { icon: Wallet, text: 'Receba pelas vendas via Mercado Pago' },
   { icon: Rocket, text: 'Entrega automática por e-mail para o cliente' },
 ];

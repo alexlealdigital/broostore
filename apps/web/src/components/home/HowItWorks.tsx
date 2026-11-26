@@ -3,9 +3,9 @@ import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 
 const STEPS = [
-  { icon: Search, title: '1. Escolha', text: 'Navegue por ebooks, produtos físicos e aplicativos e veja detalhes e avaliações.' },
+  { icon: Search, title: '1. Escolha', text: 'Navegue por ebooks, apps e jogos e veja detalhes e avaliações.' },
   { icon: CreditCard, title: '2. Pague', text: 'PIX com QR Code ou cartão de crédito parcelado, em ambiente seguro do Mercado Pago.' },
-  { icon: Download, title: '3. Receba', text: 'Digitais e licenças chegam por e-mail. Produtos físicos são enviados para o seu endereço.' },
+  { icon: Download, title: '3. Receba', text: 'Arquivos e licenças chegam no seu e-mail assim que o pagamento é confirmado.' },
 ];
 
 export function HowItWorks() {

@@ -3,8 +3,9 @@
  *
  *   products.tipo            -> area da loja
  *   ebook (e QUALQUER outro) -> digitais
- *   fisico                   -> fisicos
  *   game | app | assinatura  -> aplicativos
+ *   fisico                   -> NAO E VENDIDO (a BrooStore e 100% digital desde 26/11/2026;
+ *                               produtos com esse tipo ficam fora da vitrine, ver products.ts)
  *
  * O valor e sempre normalizado com trim().toLowerCase() antes de comparar.
  * Mantenha este arquivo em sincronia com docs/ARQUITETURA.md.
@@ -14,17 +15,15 @@ import {
   BookOpen,
   Gamepad2,
   KeyRound,
-  Package,
   Repeat,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { Area } from '@/types';
 
-export const AREAS: readonly Area[] = ['digitais', 'fisicos', 'aplicativos'] as const;
+export const AREAS: readonly Area[] = ['digitais', 'aplicativos'] as const;
 
 /** Tipos que pertencem a cada area (alem do default digital para valores desconhecidos). */
-export const TIPOS_FISICOS: readonly string[] = ['fisico'];
 export const TIPOS_APLICATIVOS: readonly string[] = ['game', 'app', 'assinatura'];
 
 export interface AreaInfo {
@@ -42,21 +41,14 @@ export const AREA_INFO: Record<Area, AreaInfo> = {
   digitais: {
     slug: 'digitais',
     label: 'Digitais',
-    descricao: 'Ebooks e PDFs para ler agora, com envio imediato por e-mail.',
+    descricao: 'Ebooks, PDFs, audiolivros e HQs digitais, com envio imediato por e-mail.',
     entrega: 'Entrega imediata por e-mail',
     icon: BookOpen,
   },
-  fisicos: {
-    slug: 'fisicos',
-    label: 'Físicos',
-    descricao: 'Livros e produtos que chegam na sua casa, com frete calculado pelo CEP.',
-    entrega: 'Frete calculado pelo CEP',
-    icon: Package,
-  },
   aplicativos: {
     slug: 'aplicativos',
-    label: 'Aplicativos',
-    descricao: 'Games, apps e assinaturas com licença enviada por e-mail.',
+    label: 'Apps e jogos',
+    descricao: 'Games, apps e SaaS com licença enviada por e-mail na hora.',
     entrega: 'Licença enviada por e-mail',
     icon: AppWindow,
   },
@@ -67,10 +59,17 @@ export function normalizarTipo(tipo: unknown): string {
   return typeof tipo === 'string' ? tipo.trim().toLowerCase() : '';
 }
 
+/** Tipos que a loja NAO vende mais (produto fisico). Ficam fora da vitrine e do checkout. */
+export const TIPOS_FORA_DA_LOJA: readonly string[] = ['fisico'];
+
+/** O produto e de um tipo que a loja nao vende (ex.: fisico)? */
+export function tipoForaDaLoja(tipo: unknown): boolean {
+  return TIPOS_FORA_DA_LOJA.includes(normalizarTipo(tipo));
+}
+
 /** Area da loja a que um `tipo` pertence. Desconhecido ou vazio => digitais. */
 export function areaDoTipo(tipo: unknown): Area {
   const t = normalizarTipo(tipo);
-  if (TIPOS_FISICOS.includes(t)) return 'fisicos';
   if (TIPOS_APLICATIVOS.includes(t)) return 'aplicativos';
   return 'digitais';
 }
@@ -91,7 +90,6 @@ export interface TipoInfo {
 
 const TIPO_LABELS: Record<string, { label: string; icon: LucideIcon }> = {
   ebook: { label: 'Ebook', icon: BookOpen },
-  fisico: { label: 'Físico', icon: Package },
   game: { label: 'Game', icon: Gamepad2 },
   app: { label: 'App', icon: AppWindow },
   assinatura: { label: 'Assinatura', icon: Repeat },
@@ -105,11 +103,10 @@ export function tipoInfo(tipo: unknown): TipoInfo {
   return { tipo: t || 'ebook', area: 'digitais', label: 'Digital', icon: Zap };
 }
 
-export type Entrega = 'email-link' | 'email-licenca' | 'frete';
+export type Entrega = 'email-link' | 'email-licenca';
 
-/** Regra de entrega do negocio: digital -> link por e-mail; app/assinatura -> licenca; fisico -> frete. */
+/** Regra de entrega do negocio: digital -> link por e-mail; app/assinatura -> licenca. */
 export function entregaDaArea(area: Area): Entrega {
-  if (area === 'fisicos') return 'frete';
   if (area === 'aplicativos') return 'email-licenca';
   return 'email-link';
 }
@@ -121,7 +118,6 @@ export function entregaDoTipo(tipo: unknown): Entrega {
 export const ENTREGA_ICON: Record<Entrega, LucideIcon> = {
   'email-link': Zap,
   'email-licenca': KeyRound,
-  frete: Package,
 };
 
 /** Classificacao indicativa: valores aceitos e rotulos. Desconhecido => "L". */

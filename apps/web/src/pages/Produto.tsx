@@ -104,7 +104,7 @@ function ProductView({ product }: { product: Product }) {
             <PriceBlock price={product.price} originalPrice={product.originalPrice} size="lg" />
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
               <CreditCard aria-hidden="true" className="h-3.5 w-3.5" />
-              PIX ou cartão de crédito{product.area === 'fisicos' ? ' · frete calculado no checkout' : ''}
+              PIX ou cartão de crédito · entrega imediata por e-mail
             </p>
             <ButtonLink href={buyHref} variant="accent" size="lg" className="mt-4 w-full">
               <ShoppingCart aria-hidden="true" className="h-5 w-5" />

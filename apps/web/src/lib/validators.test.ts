@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCEP, isCPF, isCvv, isEmail, isFullName, isLuhnValid, isPhone, parseExpiry, safeHttpUrl } from './validators';
+import { isCPF, isCvv, isEmail, isFullName, isLuhnValid, isPhone, parseExpiry, safeHttpUrl } from './validators';
 
 describe('isEmail', () => {
   it('aceita enderecos comuns', () => {
@@ -21,13 +21,6 @@ describe('isPhone', () => {
     expect(isPhone('119999988889')).toBe(false);
     expect(isPhone('11833334444')).toBe(false);
     expect(isPhone('0099999888')).toBe(false);
-  });
-});
-
-describe('isCEP', () => {
-  it('exige 8 digitos', () => {
-    expect(isCEP('01310-100')).toBe(true);
-    expect(isCEP('0131010')).toBe(false);
   });
 });
 

@@ -8,6 +8,7 @@ import {
   normalizarTipo,
   parseArea,
   rotuloClassificacao,
+  tipoForaDaLoja,
   tipoInfo,
 } from './categorias';
 
@@ -26,7 +27,6 @@ describe('normalizarTipo', () => {
 describe('areaDoTipo', () => {
   it.each([
     ['ebook', 'digitais'],
-    ['fisico', 'fisicos'],
     ['game', 'aplicativos'],
     ['app', 'aplicativos'],
     ['assinatura', 'aplicativos'],
@@ -35,7 +35,7 @@ describe('areaDoTipo', () => {
   });
 
   it('normaliza antes de comparar', () => {
-    expect(areaDoTipo(' FISICO ')).toBe('fisicos');
+    expect(areaDoTipo(' GAME ')).toBe('aplicativos');
     expect(areaDoTipo('Assinatura')).toBe('aplicativos');
   });
 
@@ -50,8 +50,10 @@ describe('areaDoTipo', () => {
 });
 
 describe('parseArea', () => {
-  it('aceita as tres areas e ignora o resto', () => {
+  it('aceita as duas areas (digitais e aplicativos) e ignora o resto', () => {
+    expect(AREAS).toEqual(['digitais', 'aplicativos']);
     for (const a of AREAS) expect(parseArea(a)).toBe(a);
+    expect(parseArea('fisicos')).toBeNull();
     expect(parseArea('DIGITAIS')).toBe('digitais');
     expect(parseArea('outra')).toBeNull();
     expect(parseArea(null)).toBeNull();
@@ -67,7 +69,6 @@ describe('rotulos e icones', () => {
     }
   });
   it('tipoInfo devolve rotulo conhecido ou "Digital"', () => {
-    expect(tipoInfo('fisico').label).toBe('Físico');
     expect(tipoInfo('game').label).toBe('Game');
     expect(tipoInfo('app').area).toBe('aplicativos');
     expect(tipoInfo('xyz').label).toBe('Digital');
@@ -81,7 +82,16 @@ describe('entregaDoTipo', () => {
     expect(entregaDoTipo('ebook')).toBe('email-link');
     expect(entregaDoTipo('app')).toBe('email-licenca');
     expect(entregaDoTipo('assinatura')).toBe('email-licenca');
-    expect(entregaDoTipo('fisico')).toBe('frete');
+  });
+});
+
+describe('loja 100% digital', () => {
+  it('tipo fisico fica fora da loja; os demais nao', () => {
+    expect(tipoForaDaLoja('fisico')).toBe(true);
+    expect(tipoForaDaLoja(' Fisico ')).toBe(true);
+    expect(tipoForaDaLoja('ebook')).toBe(false);
+    expect(tipoForaDaLoja('game')).toBe(false);
+    expect(tipoForaDaLoja(null)).toBe(false);
   });
 });
 

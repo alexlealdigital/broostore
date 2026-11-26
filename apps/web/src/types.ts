@@ -1,6 +1,6 @@
 /** Tipos compartilhados da loja. Colunas desconhecidas do Supabase sao sempre opcionais. */
 
-export type Area = 'digitais' | 'fisicos' | 'aplicativos';
+export type Area = 'digitais' | 'aplicativos';
 
 /** Linha da tabela `products` como vem do Supabase (tudo que nao e garantido e opcional). */
 export interface ProductRow {
@@ -16,22 +16,12 @@ export interface ProductRow {
   active?: boolean | null;
   classificacao?: string | null;
   tipo?: string | null;
-  frete?: number | string | null;
   created_at?: string | null;
-  // Fisicos
-  peso_kg?: number | string | null;
-  altura_cm?: number | string | null;
-  largura_cm?: number | string | null;
-  comprimento_cm?: number | string | null;
   // Colunas extras que o site antigo ja lia (todas opcionais)
   paginas?: number | string | null;
   intro?: string | null;
   sobre_autor?: string | null;
-  peso?: string | null;
-  dimensoes?: string | null;
-  prazo_prod?: string | null;
   specs?: string | null;
-  estoque?: number | string | null;
 }
 
 /** Produto normalizado para a UI. */
@@ -48,24 +38,13 @@ export interface Product {
   /** tipo normalizado (trim + lowercase). Vazio vira "ebook". */
   tipo: string;
   area: Area;
-  /** frete fixo cadastrado (referencia); o valor real vem da cotacao por CEP. */
-  frete: number;
   createdAt: string | null;
   link: string | null;
-  // fisicos (cadastro de frete)
-  pesoKg: number | null;
-  alturaCm: number | null;
-  larguraCm: number | null;
-  comprimentoCm: number | null;
   // extras opcionais
   paginas: string | null;
   intro: string | null;
   sobreAutor: string | null;
-  peso: string | null;
-  dimensoes: string | null;
-  prazoProducao: string | null;
   specs: string | null;
-  estoque: number | null;
 }
 
 export interface RatingSummary {
@@ -120,35 +99,12 @@ export interface ValidarCupomResponse {
   calculo: CupomCalculo;
 }
 
-export interface FreteOption {
-  id: string;
-  empresa: string;
-  nome: string;
-  preco: number;
-  prazo: number | null;
-  destaque: string;
-}
-
-export interface Endereco {
-  cep: string;
-  rua: string;
-  numero: string;
-  complemento: string;
-  bairro: string;
-  cidade: string;
-  estado: string;
-}
-
 export interface PixPayload {
   email: string;
   nome: string;
   telefone: string;
   product_id: number;
   cupom_id: number | null;
-  endereco?: Endereco;
-  frete?: number;
-  frete_servico_id?: string | null;
-  cep_destino?: string;
 }
 
 export interface CobrancaInfo {
@@ -163,7 +119,6 @@ export interface PixResponse {
   qr_code_text: string;
   payment_id?: number | string;
   cobranca?: CobrancaInfo;
-  frete_aplicado?: number;
   subtotal_produto?: number;
   total_cobrado?: number;
   desconto_aplicado?: {
@@ -185,10 +140,6 @@ export interface CardPayload {
   cpf: string;
   product_id: number;
   cupom_id: number | null;
-  endereco?: Endereco;
-  frete?: number;
-  frete_servico_id?: string | null;
-  cep_destino?: string;
 }
 
 export interface CardResponse {
@@ -196,7 +147,6 @@ export interface CardResponse {
   status_detail?: string;
   payment_id?: number | string;
   mensagem?: string;
-  frete_aplicado?: number;
   subtotal_produto?: number;
   total_cobrado?: number;
 }

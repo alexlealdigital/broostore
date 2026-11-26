@@ -14,7 +14,7 @@ describe('ProductCard', () => {
   it('mostra titulo, autor, preco, preco original riscado, desconto, classificacao, tipo e estrelas', () => {
     renderCard(
       <ProductCard
-        product={makeProduct({ id: 7, title: 'Guia Completo', price: 29.9, original_price: 49.9, classificacao: '12', tipo: 'fisico' })}
+        product={makeProduct({ id: 7, title: 'Guia Completo', price: 29.9, original_price: 49.9, classificacao: '12', tipo: 'game' })}
         rating={{ average: 4.5, count: 10 }}
       />,
     );
@@ -24,7 +24,7 @@ describe('ProductCard', () => {
     expect(screen.getByText('R$ 49,90')).toBeInTheDocument();
     expect(screen.getAllByText('-40%').length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Classificação indicativa: 12 anos')).toHaveTextContent('12+');
-    expect(screen.getByText('Físico')).toBeInTheDocument();
+    expect(screen.getByText('Game')).toBeInTheDocument();
     expect(screen.getByLabelText('Nota 4,5 de 5, 10 avaliações')).toBeInTheDocument();
   });
 

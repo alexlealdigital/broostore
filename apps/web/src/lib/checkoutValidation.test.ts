@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstErrorKey, validateAddress, validateCard, validateCustomer } from './checkoutValidation';
+import { firstErrorKey, validateCard, validateCustomer } from './checkoutValidation';
 
 describe('validateCustomer', () => {
   it('ok', () => {
@@ -7,17 +7,6 @@ describe('validateCustomer', () => {
   });
   it('todos os campos invalidos', () => {
     expect(Object.keys(validateCustomer({ nome: '', email: 'x', telefone: '123' }))).toEqual(['nome', 'email', 'telefone']);
-  });
-});
-
-describe('validateAddress', () => {
-  const ok = { cep: '01310-100', rua: 'Av. Paulista', numero: '10', complemento: '', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP' };
-  it('ok (complemento e opcional)', () => {
-    expect(validateAddress(ok)).toEqual({});
-  });
-  it('exige campos e UF valida', () => {
-    const errors = validateAddress({ ...ok, cep: '1', rua: '', numero: ' ', bairro: '', cidade: '', estado: 'XX' });
-    expect(Object.keys(errors)).toEqual(['cep', 'rua', 'numero', 'bairro', 'cidade', 'estado']);
   });
 });
 

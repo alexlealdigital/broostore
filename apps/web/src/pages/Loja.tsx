@@ -68,7 +68,7 @@ export default function Loja() {
       <div className="mb-6">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{areaInfo ? areaInfo.label : 'Todos os produtos'}</h1>
         <p className="mt-1.5 max-w-2xl text-sm text-ink-muted sm:text-base">
-          {areaInfo ? areaInfo.descricao : 'Ebooks, produtos físicos, games, apps e assinaturas em um só lugar.'}
+          {areaInfo ? areaInfo.descricao : 'Ebooks, audiolivros, HQs, games, apps e SaaS em um só lugar.'}
         </p>
       </div>
 

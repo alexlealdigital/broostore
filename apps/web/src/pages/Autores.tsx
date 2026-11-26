@@ -5,14 +5,14 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { AUTHOR_PANEL_URL } from '@/lib/config';
 
 const STEPS = [
-  { icon: Upload, title: 'Cadastre seu produto', text: 'Envie capa, descrição, preço e o arquivo (ou os dados do produto físico) pelo painel do autor.' },
+  { icon: Upload, title: 'Cadastre seu produto', text: 'Envie capa, descrição, preço e o arquivo pelo painel do autor.' },
   { icon: BookOpen, title: 'Apareça na vitrine', text: 'Seu produto entra na BrooStore com página própria, avaliações e busca.' },
   { icon: Mail, title: 'Entrega automática', text: 'Ebooks e licenças vão para o e-mail do cliente assim que o pagamento é confirmado.' },
   { icon: Wallet, title: 'Receba pelas vendas', text: 'Pagamentos via Mercado Pago, com PIX e cartão, direto na plataforma.' },
 ];
 
 export default function Autores() {
-  usePageMeta('Venda na BrooStore', 'Publique ebooks, produtos físicos, games e aplicativos na BrooStore e receba pelas suas vendas.');
+  usePageMeta('Venda na BrooStore', 'Publique ebooks, audiolivros, HQs, games e aplicativos na BrooStore e receba pelas suas vendas.');
   return (
     <PageShell
       title="Publique seu trabalho na BrooStore"

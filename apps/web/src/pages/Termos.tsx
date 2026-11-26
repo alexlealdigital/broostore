@@ -4,7 +4,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { SITE } from '@/lib/config';
 
 export default function Termos() {
-  usePageMeta('Termos de uso', 'Termos de uso da BrooStore: compras, entregas, direitos do consumidor e responsabilidades.');
+  usePageMeta('Termos de uso', 'Termos de uso da BrooStore: compras, entrega digital, direitos do consumidor e responsabilidades.');
   return (
     <PageShell title="Termos de uso" intro="Regras gerais para usar a loja e comprar produtos na BrooStore.">
       <Alert tone="warning" title="Texto modelo" className="mb-6">
@@ -13,13 +13,13 @@ export default function Termos() {
       <Prose>
         <h2>1. Sobre a BrooStore</h2>
         <p>
-          A BrooStore é uma plataforma que reúne ebooks, produtos físicos, games, aplicativos e assinaturas de autores e criadores
-          independentes. Ao navegar ou comprar, você concorda com estes termos.
+          A BrooStore é uma plataforma 100% digital que reúne ebooks, audiolivros, HQs, games, aplicativos e assinaturas de autores e
+          criadores independentes. Ao navegar ou comprar, você concorda com estes termos.
         </p>
 
         <h2>2. Cadastro e informações</h2>
         <p>
-          Para comprar, você informa nome, e-mail, telefone e, em produtos físicos, o endereço de entrega. Você é responsável pela
+          Para comprar, você informa nome, e-mail e telefone. Você é responsável pela
           veracidade dos dados. O e-mail informado é o canal de entrega dos produtos digitais e das licenças.
         </p>
 
@@ -27,7 +27,7 @@ export default function Termos() {
         <ul>
           <li>Os preços são exibidos em reais (R$) e podem ser alterados sem aviso prévio; vale o valor confirmado no checkout.</li>
           <li>O pagamento é processado pelo Mercado Pago, por PIX ou cartão de crédito.</li>
-          <li>O valor final (produto, desconto de cupom e frete) é calculado pelo servidor no momento da compra.</li>
+          <li>O valor final (produto e desconto de cupom) é calculado pelo servidor no momento da compra.</li>
           <li>A BrooStore não armazena número, validade ou código de segurança do seu cartão.</li>
         </ul>
 
@@ -35,7 +35,6 @@ export default function Termos() {
         <ul>
           <li>Produtos digitais: link de acesso enviado por e-mail após a confirmação do pagamento.</li>
           <li>Aplicativos, games e assinaturas: licença ou chave enviada por e-mail após a confirmação do pagamento.</li>
-          <li>Produtos físicos: frete calculado pelo CEP no checkout; prazos informados são estimativas das transportadoras.</li>
         </ul>
 
         <h2>5. Direito de arrependimento e trocas</h2>

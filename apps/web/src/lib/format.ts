@@ -51,11 +51,6 @@ export function formatPhone(value: string): string {
   return `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
 }
 
-export function formatCEP(value: string): string {
-  const v = onlyDigits(value).slice(0, 8);
-  return v.length > 5 ? `${v.slice(0, 5)}-${v.slice(5)}` : v;
-}
-
 /** Numero do cartao em grupos de 4 (ate 19 digitos). */
 export function formatCardNumber(value: string): string {
   return onlyDigits(value)

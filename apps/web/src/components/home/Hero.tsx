@@ -7,7 +7,7 @@ import { formatBRL } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Product } from '@/types';
 
-const POINTS = ['PIX e cartão de crédito parcelado', 'Entrega digital imediata por e-mail', 'Frete calculado pelo CEP'];
+const POINTS = ['PIX e cartão de crédito parcelado', 'Entrega imediata por e-mail', 'Licença de apps e jogos liberada na hora'];
 
 function ShowcaseCard({ product, className }: { product: Product; className?: string }) {
   return (
@@ -50,11 +50,11 @@ export function Hero({ featured }: { featured: Product[] }) {
             Pagamento seguro com Mercado Pago
           </p>
           <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            Ebooks, livros e aplicativos de autores brasileiros
+            Ebooks, apps e jogos de criadores brasileiros
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-brand-100 sm:text-lg">
-            Encontre sua próxima leitura, jogo ou ferramenta. Pague com PIX ou cartão e receba em segundos por e-mail, ou em casa, nos
-            produtos físicos.
+            Encontre sua próxima leitura, jogo ou ferramenta. Pague com PIX ou cartão e receba em segundos por e-mail, sem frete e sem
+            espera.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/loja" variant="accent" size="lg">

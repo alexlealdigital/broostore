@@ -1,15 +1,16 @@
 /**
  * Acesso a dados (Supabase) e normalizacao de linhas para o modelo da UI.
- * Regra de visibilidade igual a do site antigo: `active != false` e id 99 (produto interno) oculto.
+ * Regra de visibilidade: `active != false`, id 99 (produto interno) oculto e, desde que a loja
+ * passou a ser 100% digital, nenhum produto de tipo fisico aparece (vitrine, pagina ou checkout).
  */
-import { areaDoTipo, normalizarClassificacao, normalizarTipo } from './categorias';
+import { areaDoTipo, normalizarClassificacao, normalizarTipo, tipoForaDaLoja } from './categorias';
 import { toNumber } from './format';
 import { getSupabase } from './supabase';
 import type { Distribution, Product, ProductRow, RatingsMap, ReviewRow } from '@/types';
 
 /** Colunas que o site antigo ja selecionava (todas existem no banco). */
 export const CATALOG_COLUMNS =
-  'id, title, author, price, original_price, image_url, category, link, descricao, active, classificacao, tipo, frete, created_at';
+  'id, title, author, price, original_price, image_url, category, link, descricao, active, classificacao, tipo, created_at';
 
 const HIDDEN_IDS = new Set([99]);
 
@@ -29,10 +30,14 @@ function optionalText(value: unknown): string | null {
   return t ? t : null;
 }
 
-/** Produto visivel na loja? (`active` nulo/ausente conta como visivel; so `false` esconde.) */
-export function isVisible(row: Pick<ProductRow, 'id' | 'active'>): boolean {
+/**
+ * Produto visivel na loja? (`active` nulo/ausente conta como visivel; so `false` esconde.)
+ * Produto fisico nunca aparece: a loja vende so digitais, apps e jogos.
+ */
+export function isVisible(row: Pick<ProductRow, 'id' | 'active' | 'tipo'>): boolean {
   const id = Number(row.id);
   if (HIDDEN_IDS.has(id)) return false;
+  if (tipoForaDaLoja(row.tipo)) return false;
   return row.active !== false;
 }
 
@@ -43,7 +48,6 @@ export function normalizeProduct(row: ProductRow): Product | null {
   const price = toNumber(row.price) ?? 0;
   const original = toNumber(row.original_price);
   const tipo = normalizarTipo(row.tipo) || 'ebook';
-  const estoque = toNumber(row.estoque);
   return {
     id,
     title: text(row.title) || 'Produto sem título',
@@ -56,21 +60,12 @@ export function normalizeProduct(row: ProductRow): Product | null {
     classificacao: normalizarClassificacao(row.classificacao),
     tipo,
     area: areaDoTipo(tipo),
-    frete: toNumber(row.frete) ?? 0,
     createdAt: optionalText(row.created_at),
     link: optionalText(row.link),
-    pesoKg: toNumber(row.peso_kg),
-    alturaCm: toNumber(row.altura_cm),
-    larguraCm: toNumber(row.largura_cm),
-    comprimentoCm: toNumber(row.comprimento_cm),
     paginas: row.paginas !== null && row.paginas !== undefined && String(row.paginas).trim() ? String(row.paginas).trim() : null,
     intro: optionalText(row.intro),
     sobreAutor: optionalText(row.sobre_autor),
-    peso: optionalText(row.peso),
-    dimensoes: optionalText(row.dimensoes),
-    prazoProducao: optionalText(row.prazo_prod),
     specs: optionalText(row.specs),
-    estoque: estoque !== null ? estoque : null,
   };
 }
 

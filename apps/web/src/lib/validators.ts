@@ -1,11 +1,6 @@
 /** Validadores de formulario (pt-BR). Funcoes puras; retornam boolean ou mensagem de erro. */
 import { onlyDigits } from './format';
 
-export const UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
-  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-] as const;
-
 export function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((value ?? '').trim());
 }
@@ -19,10 +14,6 @@ export function isPhone(value: string): boolean {
   // celular (11 digitos) comeca com 9
   if (d.length === 11 && d[2] !== '9') return false;
   return true;
-}
-
-export function isCEP(value: string): boolean {
-  return onlyDigits(value).length === 8;
 }
 
 /** CPF com digitos verificadores. Rejeita sequencias repetidas (111.111.111-11). */

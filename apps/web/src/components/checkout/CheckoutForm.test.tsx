@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Router } from 'wouter';
 import { memoryLocation } from 'wouter/memory-location';
@@ -10,7 +10,6 @@ const apiMock = vi.hoisted(() => ({
   criarCobrancaPix: vi.fn(),
   criarCobrancaCartao: vi.fn(),
   validarCupom: vi.fn(),
-  cotarFrete: vi.fn(),
   statusCobranca: vi.fn(),
   getProduto: vi.fn(),
 }));
@@ -18,9 +17,6 @@ vi.mock('@/lib/api', async (orig) => {
   const actual = await orig<typeof import('@/lib/api')>();
   return { ...actual, api: apiMock };
 });
-vi.mock('@/lib/viacep', () => ({
-  lookupCep: vi.fn(async () => ({ rua: 'Avenida Paulista', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP' })),
-}));
 vi.mock('@/lib/mercadopago', async (orig) => {
   const actual = await orig<typeof import('@/lib/mercadopago')>();
   return { ...actual, loadMercadoPagoSdk: vi.fn(async () => undefined) };
@@ -29,7 +25,7 @@ vi.mock('@/lib/mercadopago', async (orig) => {
 import { CheckoutForm } from './CheckoutForm';
 
 const digital: CheckoutProduct = { id: 3, title: 'Guia da Eleição', price: 50, tipo: 'ebook', area: 'digitais', imageUrl: null, author: 'Ana', category: 'Política', source: 'supabase' };
-const fisico: CheckoutProduct = { ...digital, id: 8, title: 'Livro Impresso', price: 80, tipo: 'fisico', area: 'fisicos' };
+const app: CheckoutProduct = { ...digital, id: 8, title: 'Fighter 3D', price: 80, tipo: 'game', area: 'aplicativos' };
 
 function setup(product: CheckoutProduct, prefill = { email: null as string | null, nome: '' }, returnUrl: string | null = null) {
   const { hook } = memoryLocation({ path: '/comprar/3' });
@@ -153,60 +149,22 @@ describe('Cupom', () => {
   });
 });
 
-describe('Checkout fisico', () => {
-  it('CEP preenche o endereco, cota o frete, pre-seleciona o mais barato e envia endereco/frete no PIX', async () => {
+describe('Loja 100% digital: checkout sem entrega fisica', () => {
+  it('nao pede CEP nem endereco e o PIX vai sem endereco/frete', async () => {
     const user = userEvent.setup();
-    apiMock.cotarFrete.mockResolvedValue([
-      { id: '1', empresa: 'Correios', nome: 'PAC', preco: 21.9, prazo: 8, destaque: 'Mais barato' },
-      { id: '2', empresa: 'Correios', nome: 'SEDEX', preco: 42.5, prazo: 3, destaque: 'Mais rapido' },
-    ]);
-    apiMock.criarCobrancaPix.mockResolvedValue({ qr_code_base64: 'QUJD', qr_code_text: 'X', cobranca: { external_reference: 'r' }, total_cobrado: 101.9 });
-    setup(fisico);
+    apiMock.criarCobrancaPix.mockResolvedValue({ qr_code_base64: 'QUJD', qr_code_text: 'X', cobranca: { external_reference: 'r' }, total_cobrado: 80 });
+    setup(app);
+    expect(screen.queryByLabelText(/^CEP/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Entrega/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId('order-total')).toHaveTextContent('R$ 80,00');
+    expect(screen.getByText('A licença fica vinculada a este e-mail.')).toBeInTheDocument();
+
     await fillCustomer(user);
-    await user.type(screen.getByLabelText(/^CEP/), '01310100');
-
-    await waitFor(() => expect(screen.getByLabelText(/Rua/)).toHaveValue('Avenida Paulista'));
-    expect(screen.getByLabelText(/Cidade/)).toHaveValue('São Paulo');
-    expect(apiMock.cotarFrete).toHaveBeenCalledWith('01310100', 8, expect.anything());
-
-    const group = await screen.findByRole('radiogroup');
-    const radios = within(group).getAllByRole('radio');
-    expect(radios).toHaveLength(2);
-    expect(radios[0]).toBeChecked();
-    expect(screen.getByTestId('order-total')).toHaveTextContent('R$ 101,90');
-
-    await user.click(radios[1] as HTMLElement);
-    expect(screen.getByTestId('order-total')).toHaveTextContent('R$ 122,50');
-    await user.click(radios[0] as HTMLElement);
-
-    await user.type(screen.getByLabelText(/Número/), '1000');
     await user.click(screen.getByRole('button', { name: /Gerar QR Code PIX/ }));
     await waitFor(() => expect(apiMock.criarCobrancaPix).toHaveBeenCalled());
-    expect(apiMock.criarCobrancaPix.mock.calls[0]?.[0]).toMatchObject({
-      product_id: 8,
-      frete: 21.9,
-      frete_servico_id: '1',
-      cep_destino: '01310-100',
-      endereco: { cep: '01310-100', rua: 'Avenida Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', estado: 'SP' },
-    });
-  });
-
-  it('nao permite pagar sem escolher frete', async () => {
-    const user = userEvent.setup();
-    setup(fisico);
-    await fillCustomer(user);
-    await user.click(screen.getByRole('button', { name: /Gerar QR Code PIX/ }));
-    expect(await screen.findByText('Informe um CEP com 8 dígitos.')).toBeInTheDocument();
-    expect(apiMock.criarCobrancaPix).not.toHaveBeenCalled();
-  });
-
-  it('erro de cotacao e exibido', async () => {
-    const user = userEvent.setup();
-    const { ApiError } = await import('@/lib/api');
-    apiMock.cotarFrete.mockRejectedValue(new ApiError('http', 'Nenhuma transportadora disponível para este CEP.', 404));
-    setup(fisico);
-    await user.type(screen.getByLabelText(/^CEP/), '01310100');
-    expect(await screen.findByText('Nenhuma transportadora disponível para este CEP.')).toBeInTheDocument();
+    const body = apiMock.criarCobrancaPix.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(body).toMatchObject({ product_id: 8, email: 'ana@ex.com' });
+    for (const k of ['endereco', 'frete', 'frete_servico_id', 'cep_destino']) expect(body).not.toHaveProperty(k);
   });
 });
 

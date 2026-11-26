@@ -116,7 +116,7 @@ export function categoriesOf(products: Product[]): Array<{ name: string; count: 
 }
 
 export function countByArea(products: Product[], includeAdult: boolean): Record<Area, number> {
-  const out: Record<Area, number> = { digitais: 0, fisicos: 0, aplicativos: 0 };
+  const out: Record<Area, number> = { digitais: 0, aplicativos: 0 };
   for (const p of products) {
     if (!includeAdult && p.classificacao === '18') continue;
     out[p.area] += 1;

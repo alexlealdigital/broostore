@@ -30,7 +30,6 @@ export function ClassificacaoBadge({ value, className }: { value: string; classN
 
 const tipoColors: Record<string, string> = {
   digitais: 'bg-brand-50 text-brand-700 ring-brand-200',
-  fisicos: 'bg-amber-50 text-amber-800 ring-amber-200',
   aplicativos: 'bg-violet-50 text-violet-700 ring-violet-200',
 };
 

@@ -1,6 +1,7 @@
 # BrooStore
 
-Marketplace de produtos digitais (ebooks/PDFs), fisicos e aplicativos/jogos/assinaturas.
+Loja 100% digital: ebooks, PDFs, audiolivros, HQs, aplicativos, jogos e assinaturas (SaaS).
+Desde 26/11/2026 a BrooStore nao vende produto fisico.
 
 | Pasta | O que e | Roda em |
 |---|---|---|
@@ -8,7 +9,8 @@ Marketplace de produtos digitais (ebooks/PDFs), fisicos e aplicativos/jogos/assi
 | [`apps/api`](apps/api) | API de pagamentos, licencas e entrega (Flask + RQ) | Render |
 | [`docs`](docs) | Arquitetura, virada para producao, SQL | - |
 
-Pagamentos: Mercado Pago (PIX e cartao). Frete: Melhor Envio. Dados: Supabase. E-mails: SMTP/Resend.
+Pagamentos: Mercado Pago (PIX e cartao). Dados: Supabase. E-mails: SMTP/Resend.
+(O codigo de frete do Melhor Envio continua na API, sem uso pela loja, e vai virar a base do BrooEntrega.)
 
 ## Comecar
 

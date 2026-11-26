@@ -49,9 +49,9 @@ const base = [
   [4, 'Finanças Pessoais Sem Complicação', 'Rafael Prado', 24.9, null, 'Finanças', 'ebook', 'L', 'Orçamento, reserva de emergência e primeiros investimentos em linguagem simples.'],
   [5, 'Contos Sombrios, Volume 1', 'Helena Braga', 14.9, null, 'Ficção', 'ebook', '16', 'Doze contos de suspense e terror urbano brasileiro.'],
   [6, 'Obra Exemplo +18 (oculta por padrão)', 'Autor Anônimo', 12.9, null, 'Ficção', 'ebook', '18', 'Conteúdo restrito a maiores de 18 anos.'],
-  [7, 'Estratégia e Poder: Edição Impressa', 'Marina Duarte', 79.9, 99.9, 'Política', 'fisico', '12', 'Edição de colecionador, capa dura, 320 páginas. Enviado pelos Correios ou transportadora.'],
-  [8, 'Caderno de Campanha Eleitoral', 'Equipe BrooStore', 34.9, null, 'Papelaria', 'fisico', 'L', 'Caderno com 120 folhas pautadas e planner de metas.'],
-  [9, 'Camiseta Lizards Games', 'Lizards Games', 59.9, 69.9, 'Vestuário', 'fisico', 'L', 'Camiseta 100% algodão, estampa exclusiva do estúdio.'],
+  [7, 'Estratégia e Poder (audiolivro)', 'Marina Duarte', 49.9, 59.9, 'Política', 'ebook', '12', 'Versão em áudio narrada pela autora, com 9 horas de duração. Download em MP3.'],
+  [8, 'Guardiões do Cerrado: HQ Digital', 'Equipe BrooStore', 24.9, null, 'Quadrinhos', 'ebook', 'L', 'História em quadrinhos digital em 64 páginas coloridas, em PDF e CBZ.'],
+  [9, 'Planner de Metas 2027 (PDF)', 'Lizards Games', 14.9, 19.9, 'Produtividade', 'ebook', 'L', 'Planner para imprimir ou usar no tablet, com metas, hábitos e revisão semanal.'],
   [10, 'Na Trilha do Risco', 'Lizards Games', 19.9, null, 'Games', 'game', '12', 'Aventura de sobrevivência em terceira pessoa pelas cinco regiões do Brasil.'],
   [11, 'Fighter 3D', 'Lizards Games', 9.9, 14.9, 'Games', 'game', '10', 'Jogo de luta 3D com controles touch para celular.'],
   [12, 'BrooStock Pro (assinatura mensal)', 'Broo Technology', 59, null, 'Aplicativos', 'assinatura', 'L', 'Controle de estoque completo para pequenos negócios. Licença enviada por e-mail.'],
@@ -72,12 +72,7 @@ export const products = base.map(([id, title, author, price, original, category,
   active: true,
   classificacao,
   tipo,
-  frete: tipo === 'fisico' ? 18 : 0,
   created_at: d(i),
-  peso_kg: tipo === 'fisico' ? 0.45 : null,
-  altura_cm: tipo === 'fisico' ? 3 : null,
-  largura_cm: tipo === 'fisico' ? 16 : null,
-  comprimento_cm: tipo === 'fisico' ? 23 : null,
   paginas: tipo === 'ebook' ? 80 + i * 12 : null,
   sobre_autor: id === 1 ? 'Alex Leal é desenvolvedor e criador de jogos políticos desde 2010.' : null,
 }));
@@ -96,8 +91,3 @@ export const reviews = [
   ...rv(12, [5, 5, 4, 5]),
 ];
 
-export const freteOptions = [
-  { id: 1, empresa: 'Correios', nome: 'PAC', preco: 21.9, prazo: 8, destaque: 'Mais barato' },
-  { id: 2, empresa: 'Jadlog', nome: '.Package', preco: 27.5, prazo: 5, destaque: 'Custo-beneficio' },
-  { id: 3, empresa: 'Correios', nome: 'SEDEX', preco: 42.8, prazo: 2, destaque: 'Mais rapido' },
-];

@@ -17,7 +17,7 @@ export function Footer() {
           <div>
             <Logo onDark />
             <p className="mt-4 max-w-xs text-sm leading-6 text-brand-100/80">
-              Ebooks, produtos físicos e aplicativos de autores e estúdios brasileiros, com pagamento seguro e entrega rápida.
+              Ebooks, apps e jogos de autores e estúdios brasileiros, com pagamento seguro e entrega imediata por e-mail.
             </p>
             <div className="mt-5 flex gap-2">
               <a

@@ -38,11 +38,16 @@
 
 ## Tipos de produto (campo `tipo` da tabela `products`)
 
+A BrooStore e **100% digital** desde 26/11/2026.
+
 | Area na loja | Valores de `tipo` |
 |---|---|
 | Digitais | `ebook` (e qualquer valor desconhecido) |
-| Fisicos | `fisico` |
-| Aplicativos | `game`, `app`, `assinatura` |
+| Apps e jogos | `game`, `app`, `assinatura` |
+| (fora da loja) | `fisico`: nunca aparece na vitrine, na pagina do produto nem no checkout |
+
+A rota `/api/cotar-frete` e o frete no checkout da API continuam existindo (contrato nao quebra),
+mas a loja nao os usa mais. Esse codigo vira a base do BrooEntrega (modulo para outras empresas).
 
 A regra esta em um unico arquivo: `apps/web/src/lib/categorias.ts`.
 

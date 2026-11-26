@@ -10,16 +10,16 @@ const VALUES = [
 ];
 
 export default function Sobre() {
-  usePageMeta('Sobre', 'Conheça a BrooStore, a loja de ebooks, produtos físicos e aplicativos de autores brasileiros.');
+  usePageMeta('Sobre', 'Conheça a BrooStore, a loja de ebooks, apps e jogos de autores e estúdios brasileiros.');
   return (
     <PageShell
       title="Sobre a BrooStore"
-      intro="Uma loja brasileira para quem cria e para quem consome ebooks, produtos físicos, games, aplicativos e assinaturas."
+      intro="Uma loja brasileira e 100% digital para quem cria e para quem consome ebooks, audiolivros, HQs, games, apps e SaaS."
     >
       <div className="space-y-4 text-[15px] leading-7 text-ink-soft">
         <p>
           A BrooStore nasceu para aproximar autores e criadores independentes do público, com uma experiência de compra simples:
-          você escolhe, paga com PIX ou cartão e recebe por e-mail, ou em casa quando o produto é físico.
+          você escolhe, paga com PIX ou cartão e recebe na hora, no seu e-mail.
         </p>
         <p>
           Para o criador, a BrooStore cuida da vitrine, do pagamento e da entrega automática. Para o cliente, é uma loja confiável

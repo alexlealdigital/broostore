@@ -7,10 +7,10 @@
  *  - o CPF segue apenas no pagamento com cartao, porque o backend o exige em
  *    payer.identification (ver app.py, create_cobranca_cartao). Se um dia o backend deixar de exigir,
  *    remova o campo `cpf` de `buildCardPayload`.
- *  - preco, frete e desconto sao recalculados no servidor; o que enviamos e so a escolha do cliente.
+ *  - preco e desconto sao recalculados no servidor; o que enviamos e so a escolha do cliente.
  */
 import { onlyDigits } from './format';
-import type { CardPayload, Endereco, PixPayload } from '@/types';
+import type { CardPayload, PixPayload } from '@/types';
 
 export interface CustomerData {
   nome: string;
@@ -18,28 +18,10 @@ export interface CustomerData {
   telefone: string;
 }
 
-export interface ShippingData {
-  endereco: Endereco;
-  /** valor exibido da opcao escolhida (o servidor recota e valida) */
-  frete: number;
-  freteServicoId: string | null;
-}
-
 export interface BasePaymentInput {
   productId: number;
   customer: CustomerData;
   cupomId: number | null;
-  shipping?: ShippingData | null;
-}
-
-function shippingFields(shipping: ShippingData | null | undefined) {
-  if (!shipping) return {};
-  return {
-    endereco: shipping.endereco,
-    frete: shipping.frete,
-    frete_servico_id: shipping.freteServicoId,
-    cep_destino: shipping.endereco.cep,
-  };
 }
 
 export function buildPixPayload(input: BasePaymentInput): PixPayload {
@@ -49,7 +31,6 @@ export function buildPixPayload(input: BasePaymentInput): PixPayload {
     telefone: input.customer.telefone.trim(),
     product_id: input.productId,
     cupom_id: input.cupomId,
-    ...shippingFields(input.shipping),
   };
 }
 
@@ -74,6 +55,5 @@ export function buildCardPayload(input: CardPaymentInput): CardPayload {
     cpf: onlyDigits(input.cpf),
     product_id: input.productId,
     cupom_id: input.cupomId,
-    ...shippingFields(input.shipping),
   };
 }

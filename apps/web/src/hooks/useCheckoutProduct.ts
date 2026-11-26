@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '@/lib/api';
-import { areaDoTipo, normalizarTipo } from '@/lib/categorias';
+import { areaDoTipo, normalizarTipo, tipoForaDaLoja } from '@/lib/categorias';
 import { fetchProduct } from '@/lib/products';
 import { useSlowNotice } from './useSlowNotice';
 import type { Area } from '@/types';
@@ -81,6 +81,11 @@ export function useCheckoutProduct(id: number | null) {
         const p = await api.getProduto(id, { onSlow, signal: controller.signal });
         if (!active) return;
         const tipo = normalizarTipo(p.tipo) || 'ebook';
+        // A loja e 100% digital: produto fisico nao e vendido nem pelo caminho da API.
+        if (tipoForaDaLoja(tipo)) {
+          setState({ status: 'unavailable' });
+          return;
+        }
         setState({
           status: 'success',
           product: {

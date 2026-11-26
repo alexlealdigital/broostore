@@ -1,11 +1,11 @@
-import { CreditCard, Mail, ShieldCheck, Truck, type LucideIcon } from 'lucide-react';
+import { CreditCard, KeyRound, Mail, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 const ITEMS: Array<{ icon: LucideIcon; title: string; text: string }> = [
   { icon: ShieldCheck, title: 'Pagamento seguro', text: 'Processado pelo Mercado Pago' },
   { icon: CreditCard, title: 'PIX e cartão', text: 'Pague do jeito que preferir' },
-  { icon: Mail, title: 'Entrega por e-mail', text: 'Imediata para produtos digitais' },
-  { icon: Truck, title: 'Frete calculado', text: 'Pelo CEP, nos produtos físicos' },
+  { icon: Mail, title: 'Entrega na hora', text: 'Ebooks e arquivos direto no e-mail' },
+  { icon: KeyRound, title: 'Licença automática', text: 'Apps e jogos liberados após o pagamento' },
 ];
 
 export function TrustStrip() {

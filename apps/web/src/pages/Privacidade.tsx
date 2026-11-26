@@ -19,7 +19,7 @@ export default function Privacidade() {
 
         <h2>2. Quais dados coletamos</h2>
         <ul>
-          <li>Dados de compra: nome, e-mail, telefone e, em produtos físicos, endereço de entrega.</li>
+          <li>Dados de compra: nome, e-mail e telefone.</li>
           <li>Dados de contato: nome, e-mail, assunto e mensagem enviados pelo formulário.</li>
           <li>Avaliações: a nota que você atribui a um produto (sem identificação pessoal).</li>
           <li>
@@ -30,8 +30,8 @@ export default function Privacidade() {
 
         <h2>3. Para que usamos</h2>
         <ul>
-          <li>Processar o pedido, confirmar o pagamento e entregar o produto, a licença ou o envio físico (execução de contrato).</li>
-          <li>Calcular frete e emitir comunicações sobre a compra.</li>
+          <li>Processar o pedido, confirmar o pagamento e entregar o produto ou a licença (execução de contrato).</li>
+          <li>Emitir comunicações sobre a compra.</li>
           <li>Responder mensagens e prestar suporte.</li>
           <li>Cumprir obrigações legais e prevenir fraudes.</li>
         </ul>
@@ -40,7 +40,6 @@ export default function Privacidade() {
         <p>Compartilhamos apenas o necessário com operadores que nos ajudam a prestar o serviço, como:</p>
         <ul>
           <li>Mercado Pago (pagamentos);</li>
-          <li>transportadoras e serviço de cotação de frete (produtos físicos);</li>
           <li>provedores de infraestrutura, banco de dados e envio de e-mail.</li>
         </ul>
         <p>Não vendemos seus dados pessoais.</p>

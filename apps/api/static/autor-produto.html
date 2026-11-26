@@ -405,15 +405,15 @@
     <div class="form-card">
         <div id="msg" class="msg"></div>
 
-        <!-- Abas Digital / Físico -->
+        <!-- A BrooStore é 100% digital (26/11/2026): não há mais a aba "Produto Físico". -->
         <div class="tipo-tabs">
-            <button class="tipo-tab active" id="tab-digital" onclick="switchTipo('digital')">
+            <button class="tipo-tab active" id="tab-digital" type="button" onclick="switchTipo('digital')">
                 <i class="fas fa-bolt"></i> Produto Digital
             </button>
-            <button class="tipo-tab" id="tab-fisico" onclick="switchTipo('fisico')">
-                <i class="fas fa-box"></i> Produto Físico
-            </button>
         </div>
+        <p style="margin:-1.2rem 0 1.6rem;color:#888;font-size:.85rem;">
+            A BrooStore vende só produtos digitais: ebooks, PDFs, audiolivros, HQs, apps e jogos.
+        </p>
 
         <!-- Upload da capa -->
         <div class="section-label"><i class="fas fa-image"></i> Capa do Produto</div>
@@ -720,9 +720,10 @@
     let tipoAtual = 'digital';
 
     function switchTipo(tipo) {
+        // Loja 100% digital: qualquer pedido de "fisico" vira digital.
+        if (tipo !== 'digital') tipo = 'digital';
         tipoAtual = tipo;
-        document.getElementById('tab-digital').classList.toggle('active', tipo === 'digital');
-        document.getElementById('tab-fisico').classList.toggle('active',  tipo === 'fisico');
+        document.getElementById('tab-digital').classList.add('active');
 
         // Mostra/oculta seções
         document.getElementById('secao-digital').style.display = tipo === 'digital' ? 'contents' : 'none';
@@ -841,14 +842,8 @@
 
         // Tipo do produto
         if (p.tipo === 'fisico') {
-            switchTipo('fisico');
-            await carregarFotosExtras(parseInt(editId));
-            if (p.frete)      document.getElementById('frete').value      = p.frete;
-            if (p.estoque !== null) document.getElementById('estoque').value = p.estoque;
-            if (p.peso)       document.getElementById('peso').value       = p.peso;
-            if (p.dimensoes)  document.getElementById('dimensoes').value  = p.dimensoes;
-            if (p.prazo_prod) document.getElementById('prazo-prod').value = p.prazo_prod;
-            if (p.specs)      document.getElementById('specs').value      = p.specs;
+            // Produto físico antigo: não aparece mais na loja. Avisa e edita como digital.
+            mostrarMsg('Este produto foi cadastrado como físico. A BrooStore agora vende só produtos digitais: ele está fora da loja. Para voltar a vender, salve como digital com o arquivo do produto.', 'error');
         }
 
         contarChars('titulo','cnt-titulo',80);

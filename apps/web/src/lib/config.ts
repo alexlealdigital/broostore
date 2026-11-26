@@ -24,7 +24,7 @@ export const AUTHOR_PANEL_URL = 'https://mercadopago-final.onrender.com/static/a
 
 export const SITE = {
   name: 'BrooStore',
-  tagline: 'Ebooks, produtos físicos e aplicativos em um só lugar',
+  tagline: 'Ebooks, apps e jogos em um só lugar',
   supportEmail: 'profalexleal@gmail.com',
   instagram: 'https://www.instagram.com/lizards_games/',
 } as const;

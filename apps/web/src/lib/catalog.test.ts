@@ -20,7 +20,7 @@ function make(row: ProductRow): Product {
 
 const products: Product[] = [
   make({ id: 1, title: 'Guia da Eleição 2026', author: 'Ana Souza', price: 29.9, original_price: 49.9, category: 'Política', tipo: 'ebook', created_at: '2026-05-01' }),
-  make({ id: 2, title: 'Livro Impresso: Estratégia', author: 'Bruno Lima', price: 79, category: 'Política', tipo: 'fisico', created_at: '2026-04-01' }),
+  make({ id: 2, title: 'Audiolivro: Estratégia', author: 'Bruno Lima', price: 79, category: 'Política', tipo: 'ebook', created_at: '2026-04-01' }),
   make({ id: 3, title: 'Fighter 3D', author: 'Lizards Games', price: 9.9, category: 'Games', tipo: 'game', created_at: '2026-06-01' }),
   make({ id: 4, title: 'Receitas Rápidas', author: 'Carla', price: 19.9, category: 'Culinária', tipo: 'ebook', classificacao: '18', created_at: '2026-03-01' }),
   make({ id: 5, title: 'BrooStock Pro', author: 'Broo', price: 59, category: 'Apps', tipo: 'assinatura', created_at: '2026-02-01' }),
@@ -53,8 +53,7 @@ describe('filterProducts', () => {
   const base = { area: null, query: '', category: null, includeAdult: true } as const;
   it('por area', () => {
     expect(filterProducts(products, { ...base, area: 'aplicativos' }).map((p) => p.id)).toEqual([3, 5]);
-    expect(filterProducts(products, { ...base, area: 'fisicos' }).map((p) => p.id)).toEqual([2]);
-    expect(filterProducts(products, { ...base, area: 'digitais' }).map((p) => p.id)).toEqual([1, 4]);
+    expect(filterProducts(products, { ...base, area: 'digitais' }).map((p) => p.id)).toEqual([1, 2, 4]);
   });
   it('por categoria e busca', () => {
     expect(filterProducts(products, { ...base, category: 'Política' }).map((p) => p.id)).toEqual([1, 2]);
@@ -102,13 +101,13 @@ describe('agregados', () => {
     ]);
   });
   it('countByArea respeita 18+', () => {
-    expect(countByArea(products, true)).toEqual({ digitais: 2, fisicos: 1, aplicativos: 2 });
-    expect(countByArea(products, false)).toEqual({ digitais: 1, fisicos: 1, aplicativos: 2 });
+    expect(countByArea(products, true)).toEqual({ digitais: 3, aplicativos: 2 });
+    expect(countByArea(products, false)).toEqual({ digitais: 2, aplicativos: 2 });
   });
   it('relatedProducts: mesma area, sem o atual, sem 18+', () => {
-    const rel = relatedProducts(products, products[0]!, false, 4);
-    expect(rel).toEqual([]); // unico digital restante e 18+
-    expect(relatedProducts(products, products[0]!, true, 4).map((p) => p.id)).toEqual([4]);
+    // mesma categoria (Politica) vem primeiro; o 18+ so entra quando liberado
+    expect(relatedProducts(products, products[0]!, false, 4).map((p) => p.id)).toEqual([2]);
+    expect(relatedProducts(products, products[0]!, true, 4).map((p) => p.id)).toEqual([2, 4]);
     expect(relatedProducts(products, products[2]!, false, 4).map((p) => p.id)).toEqual([5]);
   });
 });

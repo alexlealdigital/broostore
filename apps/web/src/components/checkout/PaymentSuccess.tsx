@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, KeyRound, Mail, Truck } from 'lucide-react';
+import { CheckCircle2, Clock, KeyRound, Mail } from 'lucide-react';
 import { Link } from 'wouter';
 import { ButtonLink } from '@/components/ui/Button';
 import { entregaDaArea, type Entrega } from '@/lib/categorias';
@@ -15,11 +15,6 @@ const NEXT: Record<Entrega, { icon: typeof Mail; title: string; text: (email: st
     icon: KeyRound,
     title: 'Sua licença chega por e-mail',
     text: (email) => `A licença/chave de acesso será enviada para ${email}. Ela fica vinculada a esse e-mail.`,
-  },
-  frete: {
-    icon: Truck,
-    title: 'Enviaremos um e-mail de confirmação',
-    text: (email) => `Você receberá a confirmação do pedido em ${email} e entraremos em contato sobre o envio e o rastreio.`,
   },
 };
 

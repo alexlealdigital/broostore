@@ -1,4 +1,4 @@
-import { KeyRound, Mail, PackageCheck, Truck, type LucideIcon } from 'lucide-react';
+import { KeyRound, Mail, Zap, type LucideIcon } from 'lucide-react';
 import { entregaDoTipo, type Entrega } from '@/lib/categorias';
 
 interface Item {
@@ -12,21 +12,14 @@ const CONTENT: Record<Entrega, { heading: string; items: Item[] }> = {
     heading: 'Produto digital',
     items: [
       { icon: Mail, title: 'Entrega imediata por e-mail', text: 'Assim que o pagamento é confirmado, enviamos o link para download no e-mail informado na compra.' },
-      { icon: PackageCheck, title: 'Sem frete', text: 'Você recebe o arquivo na hora, sem esperar transportadora.' },
+      { icon: Zap, title: 'Na hora, sem espera', text: 'Você recebe o arquivo em instantes e pode começar a ler ou ouvir em seguida.' },
     ],
   },
   'email-licenca': {
-    heading: 'Aplicativo, game ou assinatura',
+    heading: 'App, jogo ou SaaS',
     items: [
       { icon: KeyRound, title: 'Licença ou chave por e-mail', text: 'Depois da confirmação do pagamento, enviamos a licença/chave de acesso para o e-mail da compra.' },
       { icon: Mail, title: 'Use o mesmo e-mail', text: 'A licença fica vinculada ao e-mail informado no checkout. Confira se está correto.' },
-    ],
-  },
-  frete: {
-    heading: 'Produto físico',
-    items: [
-      { icon: Truck, title: 'Frete calculado no checkout', text: 'Informe o seu CEP na etapa de compra para ver as opções de transportadora, prazo e valor.' },
-      { icon: Mail, title: 'Confirmação por e-mail', text: 'Após o pagamento você recebe um e-mail de confirmação e entramos em contato sobre o envio.' },
     ],
   },
 };

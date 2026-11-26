@@ -6,13 +6,11 @@
  * - erros normalizados em `ApiError` com `kind` e mensagem em portugues.
  */
 import { API_SLOW_AFTER_MS, API_TIMEOUT_MS, config } from './config';
-import { parseFreteOptions } from './frete';
 import type {
   ApiProdutoResponse,
   CardPayload,
   CardResponse,
   CobrancaStatusResponse,
-  FreteOption,
   PixPayload,
   PixResponse,
   ValidarCupomResponse,
@@ -142,20 +140,6 @@ export function createApiClient({ baseUrl = config.apiUrl, fetchImpl }: ApiClien
       payload: { codigo: string; produto_id: number; valor_original: number },
       opts?: RequestOptions,
     ) => request<ValidarCupomResponse>('/api/validar-cupom', { ...opts, method: 'POST', body: payload }),
-
-    /** POST /api/cotar-frete -> opcoes de frete ja validadas/ordenadas. */
-    async cotarFrete(cepDestino: string, productId: number, opts?: RequestOptions): Promise<FreteOption[]> {
-      const data = await request<unknown>('/api/cotar-frete', {
-        ...opts,
-        method: 'POST',
-        body: { cep_destino: cepDestino, product_id: productId },
-      });
-      const options = parseFreteOptions(data);
-      if (options.length === 0) {
-        throw new ApiError('http', messageFromBody(data) ?? 'Nenhuma opção de frete para este CEP.', 200, data);
-      }
-      return options;
-    },
 
     /** POST /api/cobrancas (PIX). NUNCA chamado em testes sem mock. */
     criarCobrancaPix: (payload: PixPayload, opts?: RequestOptions) =>
