@@ -3,7 +3,7 @@ import json
 
 from broostore_api.models import Cobranca
 from tests.fakes import UUID_RE
-from tests.helpers import add_cupom
+from tests.helpers import add_cupom, add_vendedor
 
 BASE = {"token": "tok_card", "payment_method_id": "visa", "installments": 3, "email": "cli@example.test",
         "nome": "Maria da Silva Souza", "cpf": "123.456.789-00", "product_id": 1}
@@ -115,3 +115,19 @@ def test_cartao_nome_de_uma_palavra_e_vazio(client, world):
     assert world.mp.created[0][0]["payer"]["last_name"] == "."
     client.post("/api/cobrancas-cartao", json={**BASE, "nome": ""})
     assert world.mp.created[1][0]["payer"]["first_name"] == "Cliente"
+
+
+def test_cartao_grava_afiliado_do_link(client, world, db_session):
+    """Afiliado (link ?ref=) também vale no cartão; código inexistente não bloqueia a compra."""
+    _setup(world)
+    add_vendedor("ANA10", "Ana")
+    r = client.post("/api/cobrancas-cartao", json={**BASE, "vendedor_codigo": "ana10"})
+    assert r.status_code == 201 and r.get_json()["status"] == "approved"
+    assert Cobranca.query.one().vendedor_codigo == "ANA10"
+
+
+def test_cartao_afiliado_invalido_segue_sem_afiliacao(client, world, db_session):
+    _setup(world)
+    r = client.post("/api/cobrancas-cartao", json={**BASE, "vendedor_codigo": "NAOEXISTE"})
+    assert r.status_code == 201
+    assert Cobranca.query.one().vendedor_codigo is None

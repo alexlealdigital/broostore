@@ -172,6 +172,21 @@
     const NOME_PARAM = (params.get('nome') || '').trim();
     // Volta para o app só por https e para endereços conhecidos (nada de javascript: ou sites de terceiros)
     const CUPOM_PARAM = (params.get('cupom') || '').trim().toUpperCase().slice(0, 20);
+    // Afiliado: ?ref=CODIGO vale por 30 dias neste navegador (o último link clicado vence).
+    // Código inválido é ignorado pela API sem bloquear a compra.
+    const REF_AFILIADO = (function(){
+      const CHAVE = 'broo_ref', VALIDADE = 30*24*60*60*1000;
+      const bruto = (params.get('ref') || params.get('afiliado') || '').trim().toUpperCase();
+      try{
+        if(/^[A-Z0-9]{3,20}$/.test(bruto)){
+          localStorage.setItem(CHAVE, JSON.stringify({ codigo:bruto, ate:Date.now()+VALIDADE }));
+          return bruto;
+        }
+        const salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+        if(salvo && salvo.ate > Date.now() && /^[A-Z0-9]{3,20}$/.test(salvo.codigo)) return salvo.codigo;
+      }catch(e){}
+      return /^[A-Z0-9]{3,20}$/.test(bruto) ? bruto : null;
+    })();
     const RETURN_URL = (function(u){
       try{
         const x = new URL(u);
@@ -306,7 +321,7 @@
       try{
         const r=await fetch(API+'/api/cobrancas',{
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({ ...d, product_id:PRODUTO_ID, cupom_id:cupomId })
+          body:JSON.stringify({ ...d, product_id:PRODUTO_ID, cupom_id:cupomId, vendedor_codigo:REF_AFILIADO })
         });
         const res=await r.json();
         if(!r.ok) throw new Error(res.message||'Erro ao gerar PIX.');
@@ -467,7 +482,7 @@
             token:tok.id, payment_method_id:paymentMethodId, issuer_id:issuerId,
             installments:parseInt(parcelas,10)||1,
             email:d.email, nome:d.nome, cpf:c.cpf,
-            product_id:PRODUTO_ID, cupom_id:cupomId
+            product_id:PRODUTO_ID, cupom_id:cupomId, vendedor_codigo:REF_AFILIADO
           })
         });
         const res=await r.json();

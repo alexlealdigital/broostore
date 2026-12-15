@@ -76,8 +76,23 @@ def test_email_licenca_virejogo_e_recibo_sem_botao_de_login(app, world):
     with app.app_context():
         assert email_service.enviar_email_licenca("loja@example.test", "Leal", "pacote:black-friday-2026",
                                                   datetime.utcnow() + timedelta(days=60), "virejogo")
+    msg = world.smtp.messages()[-1]
+    html = msg["html"]
+    assert "Abrir o Vire Jogo" not in html and "/painel/" not in html
+    # recibo: sem a validade da licença interna, sem chave de acesso e com e-mail e senha
+    assert "Válida até" not in html and "chave de acesso" not in html and "expirar" not in html
+    assert "e-mail e a senha" in html and "Pagamento confirmado" in html
+    assert msg["subject"] == "Vire Jogo: pagamento confirmado ✅"
+
+
+def test_email_licenca_lote_de_revenda_com_nome_amigavel(app, world):
+    from datetime import datetime, timedelta
+    from broostore_api.services import email as email_service
+    with app.app_context():
+        assert email_service.enviar_email_licenca("agencia@example.test", "Agência", "lote:10",
+                                                  datetime.utcnow() + timedelta(days=400), "virejogo")
     html = world.smtp.messages()[-1]["html"]
-    assert "chave de acesso" in html and "Abrir o Vire Jogo" not in html and "/painel/" not in html
+    assert "Lote de revenda · 10 jogos" in html and "Lote:10" not in html
 
 
 def test_email_licenca_broostock_continua_com_botao(app, world):

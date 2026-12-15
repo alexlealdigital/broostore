@@ -22,16 +22,22 @@ export interface BasePaymentInput {
   productId: number;
   customer: CustomerData;
   cupomId: number | null;
+  /** Codigo do afiliado (link ?ref=). So entra no payload quando existe. */
+  vendedorCodigo?: string | null;
+}
+
+function comAfiliado<T extends object>(payload: T, vendedorCodigo: string | null | undefined): T & { vendedor_codigo?: string } {
+  return vendedorCodigo ? { ...payload, vendedor_codigo: vendedorCodigo } : payload;
 }
 
 export function buildPixPayload(input: BasePaymentInput): PixPayload {
-  return {
+  return comAfiliado({
     email: input.customer.email.trim(),
     nome: input.customer.nome.trim(),
     telefone: input.customer.telefone.trim(),
     product_id: input.productId,
     cupom_id: input.cupomId,
-  };
+  }, input.vendedorCodigo);
 }
 
 export interface CardPaymentInput extends BasePaymentInput {
@@ -44,7 +50,7 @@ export interface CardPaymentInput extends BasePaymentInput {
 }
 
 export function buildCardPayload(input: CardPaymentInput): CardPayload {
-  return {
+  return comAfiliado({
     token: input.token,
     payment_method_id: input.paymentMethodId,
     issuer_id: input.issuerId,
@@ -55,5 +61,5 @@ export function buildCardPayload(input: CardPaymentInput): CardPayload {
     cpf: onlyDigits(input.cpf),
     product_id: input.productId,
     cupom_id: input.cupomId,
-  };
+  }, input.vendedorCodigo);
 }

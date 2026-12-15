@@ -181,3 +181,12 @@ Portado do trabalho feito no repositório antigo (broorread), agora no código q
 - Colunas/tabelas novas já existem no Supabase da BrooStore (migrations aplicadas); `create_all()` não altera tabelas existentes.
 - Os testes de comparação com o original passam a aceitar só essas adições (colunas/rotas novas, botão "Abrir o app" no
   e-mail de licença, texto do aviso de licença vencida vindo de `apps_config`).
+
+## Afiliados (dez/2026, aditivo)
+
+* `POST /api/cobrancas-cartao` passa a aceitar `vendedor_codigo` (antes só o PIX gravava). Mesmo contrato:
+  campo opcional; código inexistente é ignorado e a compra segue.
+* PIX e cartão aceitam o código em minúsculas ou com espaços (`ana10` → `ANA10`), via `_resolver_vendedor`.
+* `static/comprar.html` lê `?ref=CODIGO` (guarda 30 dias) e envia `vendedor_codigo` no PIX e no cartão.
+* A comissão NÃO é calculada na API: o gatilho `afl_cobranca_comissao` do banco faz isso
+  (ver `docs/AFILIADOS.md` e `docs/sql/05_afiliados.sql`).

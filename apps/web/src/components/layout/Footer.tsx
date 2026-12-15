@@ -71,6 +71,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/afiliados" className={link}>
+                  Seja afiliado
+                </Link>
+              </li>
+              <li>
                 <Link href="/contato" className={link}>
                   Fale conosco
                 </Link>

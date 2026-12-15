@@ -38,12 +38,16 @@ APPS = {
         "login_path": "/painel/",
         "painel_path": "/painel/",
         "trial_dias": 0,                                  # sem teste grátis: a prévia jogável é no /criar
-        # O Vire Jogo manda o próprio e-mail com o link do jogo e a chave de
-        # acesso ao painel; o da BrooStore vira só o recibo, sem botão de login.
+        # O Vire Jogo manda o próprio e-mail com o link do jogo e o período dele no ar;
+        # o da BrooStore vira só o recibo: sem botão de login, sem "válida até" (a licença
+        # interna da BrooStore não é a validade do jogo) e sem aviso de renovação.
+        # Desde 20/11/2026 o painel abre com e-mail e senha (não há mais chave de acesso).
         "email_licenca_sem_botao": True,
+        "email_licenca_recibo": True,
         "email_licenca_paragrafo": (
             "Em instantes você recebe um e-mail do <strong>Vire Jogo</strong> com o "
-            "link do seu jogo e a sua <strong>chave de acesso</strong> ao painel."),
+            "link do seu jogo e o período em que ele fica no ar. Para entrar no painel, use o "
+            "<strong>e-mail e a senha</strong> que você criou na compra."),
         "uso": "o painel e os jogos da sua loja",
         "boas_vindas_passos": [
             "Abra o painel e confira o seu jogo no ar.",
@@ -58,6 +62,10 @@ APPS = {
             "pacote:pet-2026": "Pula Pet: jogo do seu pet",
             "pacote:piloto-2026": "Acelera, Piloto!: seu jogo de moto",
             "combo:bf-natal-2026": "Combo Black Friday + Natal 2026",
+            "lote:3": "Lote de revenda · 3 jogos",
+            "lote:5": "Lote de revenda · 5 jogos",
+            "lote:10": "Lote de revenda · 10 jogos",
+            "lote:25": "Lote de revenda · 25 jogos",
             "anual": "Anual",
             "master": "Master",
         },

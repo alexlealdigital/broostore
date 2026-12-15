@@ -73,6 +73,14 @@ def test_pix_vendedor_valido_e_invalido(client, world, db_session):
     assert j["cobranca"]["vendedor_codigo"] is None
 
 
+def test_pix_vendedor_aceita_minusculas_e_espacos(client, world, db_session):
+    """Link de afiliado ?ref=ana10 chega como digitado: vale o código cadastrado (ANA10)."""
+    world.http.add_product(1, title="Ebook", price=50.0, link_pdf="https://dl/e")
+    add_vendedor("ANA10", "Ana")
+    j = client.post("/api/cobrancas", json={**BASE, "vendedor_codigo": "  ana10 "}).get_json()
+    assert j["cobranca"]["vendedor_codigo"] == "ANA10"
+
+
 def test_pix_produto_7_com_usuario_id_prefixa_external_reference(client, world, db_session):
     world.http.add_product(7, title="Moedas", price=5.0)
     j = client.post("/api/cobrancas", json={**BASE, "product_id": 7, "usuario_id": "user-123"}).get_json()

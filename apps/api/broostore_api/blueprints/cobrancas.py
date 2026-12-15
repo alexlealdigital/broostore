@@ -47,6 +47,22 @@ def _resolver_frete(dados, is_fisico, p_dados, frete_autoritativo):
     return frete_aplicado, frete_servico_desc
 
 
+def _resolver_vendedor(codigo_recebido, origem):
+    """Código do afiliado/vendedor vindo do checkout (link ?ref=).
+
+    Aceita maiúsculas/minúsculas e espaços. Código inexistente não bloqueia a
+    compra: a venda segue sem afiliação. Devolve o código como está na tabela.
+    """
+    codigo = str(codigo_recebido or "").strip()[:50]
+    if not codigo:
+        return None
+    vendedor = Vendedor.query.get(codigo) or Vendedor.query.get(codigo.upper())
+    if not vendedor:
+        logger.warning(f"ALERTA ({origem}): Código de vendedor inválido: {codigo}. Prosseguindo sem afiliação.")
+        return None
+    return vendedor.codigo_ranking
+
+
 # ROTA DE CRIAÇÃO DE COBRANÇA (com Cupom e Telefone)
 @bp.route("/api/cobrancas", methods=["POST"])
 def create_cobranca():
@@ -75,13 +91,7 @@ def create_cobranca():
             if len(telefone_limpo) < 10:
                 return jsonify({"status": "error", "message": "Telefone inválido."}), 400
 
-        if vendedor_codigo_recebido:
-            vendedor_existente = Vendedor.query.get(vendedor_codigo_recebido)
-            if not vendedor_existente:
-                logger.warning(f"ALERTA: Código de vendedor inválido: {vendedor_codigo_recebido}. Prosseguindo sem afiliação.")
-                vendedor_codigo_recebido = None
-        else:
-            vendedor_codigo_recebido = None
+        vendedor_codigo_recebido = _resolver_vendedor(vendedor_codigo_recebido, "PIX")
 
         produto = db.session.get(Produto, int(product_id_recebido))
 
@@ -212,6 +222,7 @@ def create_cobranca_cartao():
         cupom_id_rec = dados.get("cupom_id")
         issuer_id = dados.get("issuer_id")
         telefone_cliente = dados.get("telefone")
+        vendedor_codigo_rec = dados.get("vendedor_codigo")
 
         if not token:
             return jsonify({"status": "error", "message": "Token do cartão é obrigatório."}), 400
@@ -241,6 +252,8 @@ def create_cobranca_cartao():
         total_cobrado = round(subtotal_produto + frete_aplicado, 2)
 
         external_reference = str(uuid.uuid4())
+        # Afiliado (link ?ref=): resolvido ANTES de cobrar, como no PIX.
+        vendedor_codigo_cartao = _resolver_vendedor(vendedor_codigo_rec, "CARTAO")
 
         access_token = get_settings().mercadopago_access_token
         if not access_token:
@@ -297,6 +310,7 @@ def create_cobranca_cartao():
             valor_original=round(valor_original, 2),
             status=status_mp,
             product_id=produto.id,
+            vendedor_codigo=vendedor_codigo_cartao,
             cupom_id=cupom_obj.id if cupom_obj else None,
             observacoes=_montar_observacoes(dados, frete_aplicado, frete_servico_desc, subtotal_produto),
         )

@@ -8,6 +8,7 @@ import { useCheckoutPayment } from '@/hooks/useCheckoutPayment';
 import { useCoupon } from '@/hooks/useCoupon';
 import { loadMercadoPagoSdk } from '@/lib/mercadopago';
 import { validateCustomer, type CustomerForm, type FieldErrors } from '@/lib/checkoutValidation';
+import { refAtual } from '@/lib/afiliado';
 import type { BasePaymentInput } from '@/lib/checkoutPayload';
 import { formatBRL } from '@/lib/format';
 import { computeTotals } from '@/lib/totals';
@@ -85,6 +86,7 @@ export function CheckoutForm({ product, prefill, returnUrl }: Props) {
       productId: product.id,
       customer,
       cupomId: appliedCoupon?.cupom.id ?? null,
+      vendedorCodigo: refAtual(),
     };
 
     if (method === 'pix') {

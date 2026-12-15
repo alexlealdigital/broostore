@@ -105,6 +105,8 @@ export interface PixPayload {
   telefone: string;
   product_id: number;
   cupom_id: number | null;
+  /** codigo do afiliado (link ?ref=); omitido quando nao ha */
+  vendedor_codigo?: string;
 }
 
 export interface CobrancaInfo {
@@ -140,6 +142,8 @@ export interface CardPayload {
   cpf: string;
   product_id: number;
   cupom_id: number | null;
+  /** codigo do afiliado (link ?ref=); omitido quando nao ha */
+  vendedor_codigo?: string;
 }
 
 export interface CardResponse {

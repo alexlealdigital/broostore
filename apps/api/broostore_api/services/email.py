@@ -317,7 +317,8 @@ def enviar_email_licenca(destinatario, nome_cliente, rotulo_plano, expira_em, ap
     plano_str = apps_config.nome_plano(app_slug, rotulo_plano)
     cfg_app = apps_config.config_ou_generica(app_slug)
     nome_app = cfg_app["nome"]
-    assunto = f"{nome_app}: Sua licença está ativa! 🚀"
+    recibo = bool(cfg_app.get("email_licenca_recibo"))
+    assunto = f"{nome_app}: pagamento confirmado ✅" if recibo else f"{nome_app}: Sua licença está ativa! 🚀"
     # App que entrega o acesso pelo próprio e-mail (ex.: Vire Jogo manda o link
     # do jogo e a chave de acesso): aqui vai só o recibo, sem botão de login.
     paragrafo_acesso = cfg_app.get("email_licenca_paragrafo") or (
@@ -327,19 +328,31 @@ def enviar_email_licenca(destinatario, nome_cliente, rotulo_plano, expira_em, ap
         f'<p style="text-align:center;margin:22px 0;"><a href="{apps_config.url_login(app_slug)}" '
         f'style="background:#15bcd6;color:#012;text-decoration:none;font-weight:bold;padding:12px 22px;'
         f'border-radius:8px;display:inline-block;">Abrir o {nome_app}</a></p>')
+    # Recibo (Vire Jogo): o app diz a validade de cada jogo; aqui não entra a da licença interna
+    if recibo:
+        titulo = "Pagamento confirmado ✅"
+        abertura = f"Recebemos seu pagamento do <strong>{nome_app}</strong>."
+        linha_validade = ""
+        rodape = ""
+    else:
+        titulo = f"Licença {nome_app} ativada ✅"
+        abertura = f"Recebemos seu pagamento e sua licença do <strong>{nome_app}</strong> já está ativa."
+        linha_validade = f'<p style="margin:4px 0;">Válida até: <strong>{validade_str}</strong></p>'
+        rodape = ('<p style="font-size:0.85em;color:#9fb0c3;">Quando a licença estiver perto de expirar, '
+                  'avisaremos por e-mail para você renovar.</p>')
     corpo_html = f"""<!DOCTYPE html>
 <html><body style="font-family:Arial,sans-serif;background:#0d1b2a;color:#e0e6ed;padding:24px;">
   <div style="max-width:560px;margin:0 auto;background:#14213d;border-radius:12px;padding:28px;">
-    <h2 style="color:#48cae4;margin-top:0;">Licença {nome_app} ativada ✅</h2>
+    <h2 style="color:#48cae4;margin-top:0;">{titulo}</h2>
     <p>Olá, {nome_cliente or 'cliente'}!</p>
-    <p>Recebemos seu pagamento e sua licença do <strong>{nome_app}</strong> já está ativa.</p>
+    <p>{abertura}</p>
     <div style="background:#0d1b2a;border:1px solid #2a3b55;border-radius:8px;padding:16px;margin:16px 0;">
       <p style="margin:4px 0;">Plano: <strong>{plano_str}</strong></p>
-      <p style="margin:4px 0;">Válida até: <strong>{validade_str}</strong></p>
+      {linha_validade}
     </div>
     <p>{paragrafo_acesso}</p>
     {botao_acesso}
-    <p style="font-size:0.85em;color:#9fb0c3;">Quando a licença estiver perto de expirar, avisaremos por e-mail para você renovar.</p>
+    {rodape}
   </div>
 </body></html>"""
 

@@ -44,3 +44,15 @@ describe('buildCardPayload', () => {
     expect(buildCardPayload({ productId: 1, customer, cupomId: null, token: 't', paymentMethodId: 'visa', issuerId: null, installments: NaN, cpf: '1' }).installments).toBe(1);
   });
 });
+
+describe('afiliado no payload', () => {
+  it('inclui vendedor_codigo no PIX e no cartao quando ha link de afiliado', () => {
+    expect(buildPixPayload({ productId: 3, customer, cupomId: null, vendedorCodigo: 'ANA10' }).vendedor_codigo).toBe('ANA10');
+    const card = buildCardPayload({ productId: 1, customer, cupomId: null, vendedorCodigo: 'ANA10', token: 't', paymentMethodId: 'visa', issuerId: null, installments: 1, cpf: '1' });
+    expect(card.vendedor_codigo).toBe('ANA10');
+  });
+
+  it('sem afiliado, a chave nem aparece', () => {
+    expect('vendedor_codigo' in buildPixPayload({ productId: 3, customer, cupomId: null, vendedorCodigo: null })).toBe(false);
+  });
+});
