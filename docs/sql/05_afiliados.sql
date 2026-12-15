@@ -89,9 +89,9 @@ create unique index if not exists saques_afiliado_um_pendente
 -- 5) COMISSÕES ---------------------------------------------------------
 create table if not exists public.comissoes (
   id               bigserial primary key,
-  cobranca_id      integer not null unique references public.cobrancas(id) on delete restrict,
+  cobranca_id      bigint not null unique references public.cobrancas(id) on delete restrict,
   afiliado_user_id uuid not null references public.afiliados(user_id) on delete restrict,
-  produto_id       integer,
+  produto_id       bigint,
   valor_base       numeric(12,2) not null,
   percentual       numeric(5,2) not null,
   valor            numeric(12,2) not null,
@@ -125,7 +125,9 @@ exception when others then
   return round(coalesce(p_valor, 0), 2);
 end $$;
 
-create or replace function public.afl_percentual(p_produto_id integer)
+-- bigint: em produção cobrancas.product_id e produtos.id são bigint (integer também funciona)
+drop function if exists public.afl_percentual(integer);
+create or replace function public.afl_percentual(p_produto_id bigint)
 returns numeric language plpgsql stable security definer set search_path = public as $$
 declare
   v numeric;
@@ -362,7 +364,7 @@ create or replace view public.afl_saques_pendentes as
 -- e abre só o que o painel precisa, e só para quem está logado.
 revoke all on public.afl_saques_pendentes from anon, authenticated;
 revoke execute on function public.afl_base_comissao(numeric, text)        from public, anon, authenticated;
-revoke execute on function public.afl_percentual(integer)                 from public, anon, authenticated;
+revoke execute on function public.afl_percentual(bigint)                  from public, anon, authenticated;
 revoke execute on function public.afl_tg_cobranca_comissao()              from public, anon, authenticated;
 revoke execute on function public.afl_admin_saque_pago(bigint, text)      from public, anon, authenticated;
 revoke execute on function public.afl_admin_saque_recusar(bigint, text)   from public, anon, authenticated;
