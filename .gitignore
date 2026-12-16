@@ -21,3 +21,10 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Vigia do subir (virejogo/scripts/vigia_subir.py): sinal e resultado, só no PC
+.subir
+.subir.*
+subir-status.json
+subir.log
+sobe-afiliados.bat
