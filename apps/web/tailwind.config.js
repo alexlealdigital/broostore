@@ -4,6 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
+        // identidade broo (logo nov/2026): tinta, crista e creme
+        broo: {
+          ink: '#14182B',
+          'ink-2': '#1E2442',
+          crista: '#E0452B',
+          'crista-2': '#F0624A',
+          creme: '#F6F1E7',
+        },
         brand: {
           50: '#EFF6FF',
           100: '#DBEAFE',
@@ -45,9 +53,15 @@ export default {
       },
       keyframes: {
         shimmer: { '100%': { transform: 'translateX(100%)' } },
+        acordar: {
+          '0%': { transform: 'rotate(-10deg) scale(.9)', opacity: '0' },
+          '60%': { transform: 'rotate(6deg) scale(1.04)', opacity: '1' },
+          '100%': { transform: 'rotate(0) scale(1)', opacity: '1' },
+        },
         'fade-in': { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'none' } },
       },
       animation: {
+        acordar: 'acordar .9s cubic-bezier(.2,.8,.2,1) both',
         'fade-in': 'fade-in .25s ease-out both',
       },
     },

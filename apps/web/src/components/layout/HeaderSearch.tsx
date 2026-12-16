@@ -45,7 +45,7 @@ export function HeaderSearch({ className }: { className?: string }) {
       />
       <button
         type="submit"
-        className="absolute right-1.5 top-1/2 h-8 -translate-y-1/2 rounded-lg bg-brand-600 px-3.5 text-xs font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1"
+        className="absolute right-1.5 top-1/2 h-8 -translate-y-1/2 rounded-lg bg-broo-ink px-3.5 text-xs font-semibold text-white transition hover:bg-broo-crista focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1"
       >
         Buscar
       </button>
