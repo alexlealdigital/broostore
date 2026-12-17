@@ -43,7 +43,7 @@ export function HeroBroo({ destaques }: { destaques: Product[] }) {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-broo-creme/70">A loja dos criadores brasileiros</p>
           </div>
           <h1 className="mt-6 text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
-            Ebooks, apps e jogos feitos aqui.
+            Ebooks, apps e jogos.
             <span className="block text-broo-crista-2">Na sua mão em segundos.</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-7 text-broo-creme/75 sm:text-lg">

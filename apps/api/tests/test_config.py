@@ -81,7 +81,11 @@ def test_sem_aviso_quando_secret_key_definida(caplog, tmp_path):
 def test_cors_origens_identicas_ao_original():
     assert config.CORS_ORIGINS == [
         "https://rread.netlify.app", "https://mercadopago-final.onrender.com", "https://rankedsale.netlify.app",
-        "https://broostore.netlify.app", "https://brootechstock.netlify.app"]
+        "https://broostore.netlify.app", "https://brootechstock.netlify.app",
+        # domínios próprios (dez/2026), aditivos
+        "https://broostore.com.br", "https://www.broostore.com.br",
+        "https://virejogo.com.br", "https://www.virejogo.com.br",
+        "https://lizardsgames.com.br", "https://www.lizardsgames.com.br"]
     assert config.CORS_METHODS == ["GET", "POST", "OPTIONS"]
     assert config.CORS_ALLOW_HEADERS == ["Content-Type", "Authorization", "X-Requested-With"]
 
@@ -113,3 +117,9 @@ def test_env_example_documenta_todas_as_variaveis():
     faltando = [v for v in sorted(usadas) if not re.search(rf"^#?\s*{v}=", exemplo, re.M)]
     assert faltando == []
     assert len(usadas) >= 20
+
+
+def test_cors_preflight_dominio_proprio(client):
+    r = client.options("/api/cobrancas", headers={"Origin": "https://broostore.com.br",
+                                                   "Access-Control-Request-Method": "POST"})
+    assert r.headers.get("Access-Control-Allow-Origin") == "https://broostore.com.br"

@@ -29,6 +29,15 @@ RENDER_ORIGIN = "https://mercadopago-final.onrender.com"
 NETLIFY_ORIGIN_TEST = "https://rankedsale.netlify.app"
 BROOSTORE_ORIGIN = "https://broostore.netlify.app"
 BROOSTOCK_ORIGIN = "https://brootechstock.netlify.app"  # app BrooStock (compra de chave no cadastro)
+# Domínios próprios (registro.br, dez/2026). Os endereços .netlify.app continuam valendo.
+DOMINIOS_PROPRIOS = [
+    "https://broostore.com.br",
+    "https://www.broostore.com.br",
+    "https://virejogo.com.br",
+    "https://www.virejogo.com.br",
+    "https://lizardsgames.com.br",
+    "https://www.lizardsgames.com.br",
+]
 
 CORS_ORIGINS = [
     NETLIFY_ORIGIN_PROD,
@@ -36,6 +45,7 @@ CORS_ORIGINS = [
     NETLIFY_ORIGIN_TEST,
     BROOSTORE_ORIGIN,
     BROOSTOCK_ORIGIN,
+    *DOMINIOS_PROPRIOS,
 ]
 CORS_METHODS = ["GET", "POST", "OPTIONS"]
 CORS_ALLOW_HEADERS = ["Content-Type", "Authorization", "X-Requested-With"]

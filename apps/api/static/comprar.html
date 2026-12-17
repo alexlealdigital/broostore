@@ -190,8 +190,10 @@
     const RETURN_URL = (function(u){
       try{
         const x = new URL(u);
+        // domínios próprios (lista fechada, nunca "qualquer .com.br": o return recebe o aviso de pagamento)
+        const PROPRIOS = ['broostore.com.br','www.broostore.com.br','virejogo.com.br','www.virejogo.com.br','lizardsgames.com.br','www.lizardsgames.com.br'];
         const ok = x.protocol === 'https:' &&
-          (x.hostname.endsWith('.netlify.app') || x.hostname.endsWith('.onrender.com'));
+          (x.hostname.endsWith('.netlify.app') || x.hostname.endsWith('.onrender.com') || PROPRIOS.includes(x.hostname));
         return ok ? x.href : '';
       }catch(e){ return ''; }
     })(params.get('return') || '');
