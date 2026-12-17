@@ -5,22 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>BrooStore mudou de endereço</title>
-    <link rel="canonical" href="https://broostore.netlify.app/">
+    <link rel="canonical" href="https://broostore.com.br/">
     <!-- Sem JavaScript: leva para a loja nova em 2 segundos. -->
-    <noscript><meta http-equiv="refresh" content="2;url=https://broostore.netlify.app/"></noscript>
+    <noscript><meta http-equiv="refresh" content="2;url=https://broostore.com.br/"></noscript>
     <script>
         /*
          * A loja antiga (este endereço no Render) foi substituída pela loja nova no Netlify.
          * Regras (26/11/2026):
-         *   /?id=N               -> https://broostore.netlify.app/produto/N
-         *   /                    -> https://broostore.netlify.app/
+         *   /?id=N               -> https://broostore.com.br/produto/N
+         *   /                    -> https://broostore.com.br/
          *   ?usuario_id=...      -> NÃO redireciona: abre a loja antiga (loja-antiga.html) com os mesmos
          *                           parâmetros, porque a compra de moedas dos jogos depende do usuario_id
          *                           e a loja nova ainda não o repassa.
          * O checkout em modal (comprar.html), o painel do autor e a API continuam neste servidor, intactos.
          */
         (function () {
-            var NOVA = 'https://broostore.netlify.app';
+            var NOVA = 'https://broostore.com.br';
             var params = new URLSearchParams(window.location.search);
             if (params.get('usuario_id')) {
                 window.location.replace('loja-antiga.html' + window.location.search + window.location.hash);
@@ -40,7 +40,7 @@
 <body>
     <main>
         <h1 style="font-size:1.4rem;margin:0 0 .6rem;">A BrooStore está de casa nova</h1>
-        <p style="margin:0;">Levando você para a loja… Se não abrir, <a href="https://broostore.netlify.app/">clique aqui</a>.</p>
+        <p style="margin:0;">Levando você para a loja… Se não abrir, <a href="https://broostore.com.br/">clique aqui</a>.</p>
     </main>
 </body>
 </html>

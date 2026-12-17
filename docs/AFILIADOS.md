@@ -23,15 +23,15 @@ comissão retida **7 dias** (garantia), saque a partir de **R$ 50**, Pix manual 
 1. **SQL** — Supabase da BrooStore (`gyepvrzkwesohbagpgfa`) → SQL Editor → colar `docs/sql/05_afiliados.sql`.
    Resultado esperado: `tabelas_ok_5 = 5`, `gatilho_ok_1 = 1`.
 2. **Auth** — Authentication → URL Configuration → Redirect URLs, acrescentar:
-   - `https://broostore.netlify.app/afiliados`
-   - `https://broostore.netlify.app/afiliados/nova-senha`
+   - `https://broostore.com.br/afiliados`
+   - `https://broostore.com.br/afiliados/nova-senha`
    (e as mesmas com o domínio próprio, se houver).
 3. **Deploy** — subir o repositório (Netlify do site e Render da API).
 
 ## Teste ponta a ponta (Pix de R$ 1)
 
 1. Em aba anônima, crie uma conta em `/afiliados` com um e-mail SEU DE TESTE (não o que vai comprar) e o código `TESTE1`.
-2. Abra `https://broostore.netlify.app/produto/<id do produto de R$ 1>?ref=teste1`.
+2. Abra `https://broostore.com.br/produto/<id do produto de R$ 1>?ref=teste1`.
 3. Compre com OUTRO e-mail por Pix. No Supabase:
    `select status, vendedor_codigo from cobrancas order by id desc limit 1;` → `delivered | TESTE1`
    `select * from comissoes order by id desc limit 1;` → 1 linha `retida`, libera em 7 dias.

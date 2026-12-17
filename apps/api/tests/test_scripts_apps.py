@@ -60,7 +60,7 @@ def test_cron_avisa_chaves_com_duracao(app, world, db_session):
     assert set(msgs) == {"perto@example.test", "venceu@example.test"}
     assert msgs["perto@example.test"]["subject"] == "Sua licença de MeuApp Mensal vai expirar"
     assert msgs["venceu@example.test"]["subject"] == "Sua licença de MeuApp Mensal expirou"
-    assert "https://broostore.netlify.app" in msgs["perto@example.test"]["html"]
+    assert "https://broostore.com.br" in msgs["perto@example.test"]["html"]
     with app.app_context():
         avisos = {c.cliente_email: c.ultimo_aviso for c in ChaveLicenca.query.all()}
     assert avisos["perto@example.test"] == "7d" and avisos["venceu@example.test"] == "expirado"

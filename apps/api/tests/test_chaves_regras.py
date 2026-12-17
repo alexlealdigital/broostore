@@ -70,7 +70,7 @@ def test_slug_padrao_e_desconhecido():
 
 def test_config_generica_nunca_quebra():
     cfg = apps_config.config_ou_generica("appremovido")
-    assert cfg["nome"] == "Appremovido" and cfg["url"] == "https://broostore.netlify.app" and cfg["trial_dias"] == 7
+    assert cfg["nome"] == "Appremovido" and cfg["url"] == "https://broostore.com.br" and cfg["trial_dias"] == 7
 
 
 def test_urls_do_app(monkeypatch):

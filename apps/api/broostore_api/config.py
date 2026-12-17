@@ -65,7 +65,7 @@ DEFAULT_SMTP_PORT = 587
 DEFAULT_MELHOR_ENVIO_URL = "https://www.melhorenvio.com.br/api/v2"
 DEFAULT_MELHOR_ENVIO_EMAIL = "entrega.broo@zohomail.com"
 DEFAULT_BROOSTOCK_URL = "https://brootechstock.netlify.app/login"
-DEFAULT_LOJA_URL = "https://broostore.netlify.app"  # onde o cliente renova a chave de um app
+DEFAULT_LOJA_URL = "https://broostore.com.br"  # onde o cliente renova a chave de um app
 
 # Política de retry do job (F1): 5 tentativas com espera crescente (segundos).
 JOB_RETRY_MAX = 5
