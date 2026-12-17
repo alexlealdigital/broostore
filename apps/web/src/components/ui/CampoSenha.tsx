@@ -53,7 +53,7 @@ export const CampoSenha = forwardRef<HTMLInputElement, CampoSenhaProps>(function
           }}
           className={cn(
             'block h-11 w-full rounded-lg border bg-white pl-3 pr-12 text-sm text-ink shadow-sm transition-colors placeholder:text-gray-400',
-            'focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40',
+            'focus:border-broo-ink focus:outline-none focus:ring-2 focus:ring-broo-ink/15',
             error ? 'border-red-400' : 'border-surface-line hover:border-gray-300',
           )}
           {...rest}

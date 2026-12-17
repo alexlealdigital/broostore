@@ -12,17 +12,18 @@ export default {
           'crista-2': '#F0624A',
           creme: '#F6F1E7',
         },
+        // cor de acao = crista da broo (antes era azul); 600 e 700 passam AA com texto branco
         brand: {
-          50: '#EFF6FF',
-          100: '#DBEAFE',
-          200: '#BFDBFE',
-          300: '#93C5FD',
-          400: '#60A5FA',
-          500: '#3B82F6',
-          600: '#2563EB',
-          700: '#1E40AF',
-          800: '#1E3A8A',
-          900: '#172554',
+          50: '#FDF1EE',
+          100: '#FBE0DA',
+          200: '#F6BFB3',
+          300: '#F09A88',
+          400: '#F0624A',
+          500: '#E0452B',
+          600: '#C8371F',
+          700: '#A82E1A',
+          800: '#872513',
+          900: '#5E1A0B',
         },
         accent: {
           50: '#FFFBEB',
@@ -48,7 +49,7 @@ export default {
       },
       boxShadow: {
         card: '0 1px 2px rgba(17,24,39,.05), 0 1px 3px rgba(17,24,39,.06)',
-        'card-hover': '0 10px 25px -5px rgba(30,64,175,.15), 0 4px 10px -4px rgba(17,24,39,.08)',
+        'card-hover': '0 10px 25px -5px rgba(20,24,43,.15), 0 4px 10px -4px rgba(17,24,39,.08)',
         pop: '0 20px 40px -12px rgba(17,24,39,.25)',
       },
       keyframes: {

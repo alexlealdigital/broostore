@@ -138,7 +138,10 @@ export function PainelAfiliadoView({
         <h2 id="link-titulo" className="text-base font-bold text-ink">
           Seu link de divulgação
         </h2>
-        <p className="mt-1 break-all rounded-lg bg-surface-alt px-3 py-2 font-mono text-sm text-ink">{linkGeral}</p>
+        <p className="mt-1 break-all rounded-lg bg-surface-alt px-3 py-2 font-mono text-sm text-ink">
+          {origem}/?ref=<wbr />
+          <span className="inline-block">{cad.codigo}</span>
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <BotaoCopiar texto={linkGeral} rotulo="Copiar link" />
           <a

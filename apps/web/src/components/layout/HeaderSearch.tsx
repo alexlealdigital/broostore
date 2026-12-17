@@ -41,7 +41,7 @@ export function HeaderSearch({ className }: { className?: string }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Buscar ebooks, apps, livros..."
-        className="h-11 w-full rounded-xl border border-surface-line bg-surface-alt pl-10 pr-24 text-sm text-ink placeholder:text-ink-muted transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-xl border border-surface-line bg-surface-alt pl-10 pr-24 text-sm text-ink placeholder:text-ink-muted transition focus:border-broo-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"

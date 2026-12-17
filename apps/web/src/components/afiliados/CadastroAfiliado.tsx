@@ -115,7 +115,7 @@ export function CadastroAfiliado({ painel, onPronto }: { painel: PainelAfiliado;
               type="checkbox"
               checked={aceite}
               onChange={(e) => setAceite(e.target.checked)}
-              className="h-5 w-5 rounded border-surface-line text-brand-600 focus:ring-brand-500"
+              className="h-5 w-5 rounded border-surface-line accent-brand-600 text-brand-600 focus:ring-brand-500"
             />
             Li e aceito as regras do programa de afiliados
           </label>

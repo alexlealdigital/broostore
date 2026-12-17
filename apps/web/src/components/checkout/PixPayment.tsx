@@ -94,7 +94,7 @@ export function PixPayment({ pix, externalReference, total, email, onPaid, onNew
               readOnly
               value={pix.qr_code_text}
               onFocus={(e) => e.currentTarget.select()}
-              className="h-11 min-w-0 flex-1 truncate rounded-lg border border-surface-line bg-surface px-3 font-mono text-xs text-ink-soft focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              className="h-11 min-w-0 flex-1 truncate rounded-lg border border-surface-line bg-surface px-3 font-mono text-xs text-ink-soft focus:border-broo-ink focus:outline-none focus:ring-2 focus:ring-broo-ink/15"
             />
             <Button onClick={copy} variant={copied ? 'success' : 'primary'} className="shrink-0">
               {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}

@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn';
 
 const control =
   'block w-full rounded-lg border bg-white px-3 text-sm text-ink placeholder:text-gray-400 shadow-sm transition-colors ' +
-  'focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 ' +
+  'focus:outline-none focus:ring-2 focus:ring-broo-ink/15 focus:border-broo-ink ' +
   'disabled:cursor-not-allowed disabled:bg-surface-alt disabled:text-ink-muted [&[readonly]]:bg-surface-alt [&[readonly]]:text-ink-soft';
 
 function controlClass(error?: string | null, extra?: string) {

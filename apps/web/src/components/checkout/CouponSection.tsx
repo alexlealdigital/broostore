@@ -40,7 +40,7 @@ export function CouponSection({ state, slow, onApply, onRemove }: Props) {
           }}
           aria-describedby="ck-cupom-status"
           placeholder="Digite seu cupom"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-surface-line bg-white px-3 text-sm uppercase text-ink shadow-sm placeholder:normal-case placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 disabled:bg-surface-alt"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-surface-line bg-white px-3 text-sm uppercase text-ink shadow-sm placeholder:normal-case placeholder:text-gray-400 focus:border-broo-ink focus:outline-none focus:ring-2 focus:ring-broo-ink/15 disabled:bg-surface-alt"
         />
         {applied ? (
           <Button variant="secondary" onClick={onRemove}>
