@@ -29,6 +29,15 @@ export const VIDEOS: VideoPassoAPasso[] = [
       'Crie a conta de autor, coloque a capa, o título, o preço e o PDF, e publique: o produto entra na vitrine na hora, com entrega automática por e-mail. A loja fica com 15% de cada venda e o saque é por Pix.',
     acao: { texto: 'Quero vender', href: AUTHOR_PANEL_URL, externo: true },
   },
+  {
+    slug: 'apps',
+    rotulo: 'Vender app ou jogo',
+    titulo: 'Venda o seu app ou jogo',
+    duracao: '69 segundos',
+    descricao:
+      'Escolha App ou Jogo, coloque capa, preço e plataformas e diga como o comprador recebe: arquivo com link só dele ou chave que o seu app confere. Depois da revisão (até 2 dias úteis), entra na vitrine. A loja fica com 15% e o saque é por Pix.',
+    acao: { texto: 'Quero vender', href: AUTHOR_PANEL_URL, externo: true },
+  },
 ];
 
 export function videoDoEndereco(hash: string): VideoPassoAPasso {
