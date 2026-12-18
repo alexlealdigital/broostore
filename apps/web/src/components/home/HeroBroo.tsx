@@ -59,7 +59,7 @@ export function HeroBroo({ destaques }: { destaques: Product[] }) {
               variant="ghost"
               className="border border-white/25 text-white hover:bg-white/10 hover:text-white focus-visible:ring-white focus-visible:ring-offset-broo-ink"
             >
-              Ganhe 30% indicando
+              Ganhe até 30% indicando
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </ButtonLink>
           </div>

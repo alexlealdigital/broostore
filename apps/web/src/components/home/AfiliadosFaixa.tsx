@@ -3,8 +3,8 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 
 const NUMEROS = [
-  { valor: '30%', texto: 'por venda nos produtos digitais' },
-  { valor: '20%', texto: 'por venda no Vire Jogo' },
+  { valor: 'até 30%', texto: 'por venda; cada produto mostra quanto paga' },
+  { valor: '20%', texto: 'por venda nos pacotes do Vire Jogo' },
   { valor: 'Pix', texto: 'toda semana, a partir de R$ 50' },
 ];
 

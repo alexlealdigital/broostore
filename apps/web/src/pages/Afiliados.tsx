@@ -13,12 +13,12 @@ import { afiliadoApi, type PainelAfiliado, type RegrasAfiliado } from '@/lib/afi
 import { getSupabaseAuth } from '@/lib/supabaseAuth';
 
 /** Regras mostradas antes do login (as reais vêm do banco depois de entrar). */
-const REGRAS_PADRAO: RegrasAfiliado = { pct_padrao: 30, pct_virejogo: 20, dias_retencao: 7, saque_minimo: 50 };
+const REGRAS_PADRAO: RegrasAfiliado = { pct_padrao: 30, pct_virejogo: 20, pct_maximo: 30, taxa_loja: 15, dias_retencao: 7, saque_minimo: 50 };
 
 const PASSOS = [
   { icon: Link2, title: 'Pegue seu link', text: 'Crie a conta, escolha seu código e copie o link. Serve para a loja toda ou para um produto.' },
   { icon: Share2, title: 'Divulgue', text: 'Mande no WhatsApp, poste no Instagram, coloque na bio. Quem clicar fica marcado por 30 dias.' },
-  { icon: Percent, title: 'Ganhe por venda', text: '30% nos produtos digitais e 20% no Vire Jogo, calculados sozinhos a cada compra paga.' },
+  { icon: Percent, title: 'Ganhe por venda', text: 'Até 30% por venda. Cada produto mostra quanto paga, e a comissão é calculada sozinha a cada compra paga.' },
   { icon: Wallet, title: 'Receba no Pix', text: 'Depois de 7 dias (prazo de reembolso), peça o saque a partir de R$ 50. Pagamos toda semana.' },
 ];
 
@@ -29,7 +29,7 @@ type Estado =
   | { fase: 'dentro'; painel: PainelAfiliado };
 
 export default function Afiliados() {
-  usePageMeta('Seja afiliado', 'Indique produtos da BrooStore e ganhe 30% por venda, com saque por Pix.');
+  usePageMeta('Seja afiliado', 'Indique produtos da BrooStore e ganhe até 30% por venda, com saque por Pix.');
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [estado, setEstado] = useState<Estado>({ fase: 'carregando' });
 

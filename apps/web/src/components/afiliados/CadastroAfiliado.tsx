@@ -12,8 +12,12 @@ export function RegrasPrograma({ regras }: { regras: RegrasAfiliado }) {
   return (
     <ul className="space-y-2 text-sm leading-6 text-ink-soft [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1">
       <li>
-        Comissão de <strong>{pct(regras.pct_padrao)}</strong> sobre o valor pago nos produtos digitais e de{' '}
-        <strong>{pct(regras.pct_virejogo)}</strong> nos pacotes do Vire Jogo.
+        Cada produto paga um percentual próprio, de <strong>até {pct(regras.pct_maximo)}</strong>: {pct(regras.pct_padrao)} nos produtos da
+        BrooStore, {pct(regras.pct_virejogo)} nos pacotes do Vire Jogo e, nos produtos de criadores parceiros, o percentual que o próprio
+        criador escolheu. O seu painel mostra quanto cada produto paga.
+      </li>
+      <li>
+        Nos produtos de criadores parceiros, a comissão é calculada sobre o valor pago menos a taxa da loja ({pct(regras.taxa_loja)}).
       </li>
       <li>A venda conta quando o cliente compra em até 30 dias depois de clicar no seu link (vale o último link clicado).</li>
       <li>

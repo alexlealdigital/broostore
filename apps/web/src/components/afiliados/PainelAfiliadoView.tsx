@@ -73,6 +73,7 @@ export function PainelAfiliadoView({
   const [editandoPix, setEditandoPix] = useState(!cad.pix_chave);
   const [salvandoPix, setSalvandoPix] = useState(false);
   const [pedindo, setPedindo] = useState(false);
+  const [verTodos, setVerTodos] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -228,6 +229,36 @@ export function PainelAfiliadoView({
           {aviso && <Alert tone="success">{aviso}</Alert>}
         </div>
       </section>
+
+      {painel.produtos.length > 0 && (
+        <section aria-labelledby="indicar-titulo" className="rounded-2xl border border-surface-line bg-white p-5 shadow-card">
+          <h2 id="indicar-titulo" className="text-base font-bold text-ink">
+            O que indicar
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">Quanto você ganha em cada venda feita pelo seu link.</p>
+          <ul className="mt-3 divide-y divide-surface-line">
+            {(verTodos ? painel.produtos : painel.produtos.slice(0, 6)).map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="line-clamp-2 text-sm font-semibold text-ink">{p.titulo}</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    {formatBRL(p.preco)} · {p.percentual.toLocaleString('pt-BR')}% ·{' '}
+                    <span className="whitespace-nowrap font-bold text-emerald-700">você ganha {formatBRL(p.ganho)}</span>
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <BotaoCopiar texto={`${origem}/produto/${p.id}?ref=${cad.codigo}`} rotulo="Link" />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {painel.produtos.length > 6 && (
+            <Button variant="ghost" className="mt-2 w-full" onClick={() => setVerTodos((v) => !v)}>
+              {verTodos ? 'Mostrar menos' : `Ver todos (${painel.produtos.length})`}
+            </Button>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="vendas-titulo" className="rounded-2xl border border-surface-line bg-white p-5 shadow-card">
         <h2 id="vendas-titulo" className="text-base font-bold text-ink">

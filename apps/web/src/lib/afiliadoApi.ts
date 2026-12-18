@@ -4,6 +4,10 @@ import { getSupabaseAuth } from './supabaseAuth';
 export interface RegrasAfiliado {
   pct_padrao: number;
   pct_virejogo: number;
+  /** maior percentual que um produto paga (o padrão da loja) */
+  pct_maximo: number;
+  /** taxa da loja nos produtos de criadores parceiros (descontada antes da comissão) */
+  taxa_loja: number;
   dias_retencao: number;
   saque_minimo: number;
 }
@@ -38,12 +42,22 @@ export interface SaqueAfiliado {
   resolvido_em: string | null;
 }
 
+/** Produto que paga comissão, com o ganho do afiliado por venda. */
+export interface ProdutoAfiliado {
+  id: number;
+  titulo: string;
+  preco: number;
+  percentual: number;
+  ganho: number;
+}
+
 export interface PainelAfiliado {
   regras: RegrasAfiliado;
   cadastro: CadastroAfiliado | null;
   resumo: { retido: number; disponivel: number; em_saque: number; pago: number; vendas: number };
   comissoes: ComissaoAfiliado[];
   saques: SaqueAfiliado[];
+  produtos: ProdutoAfiliado[];
 }
 
 function num(v: unknown): number {
@@ -63,6 +77,9 @@ export function normalizarPainel(raw: unknown): PainelAfiliado {
     regras: {
       pct_padrao: num(regras.pct_padrao),
       pct_virejogo: num(regras.pct_virejogo),
+      // bancos antes da migração 07 não mandam estes dois
+      pct_maximo: num(regras.pct_maximo ?? regras.pct_padrao),
+      taxa_loja: num(regras.taxa_loja ?? 15),
       dias_retencao: num(regras.dias_retencao),
       saque_minimo: num(regras.saque_minimo),
     },
@@ -81,6 +98,10 @@ export function normalizarPainel(raw: unknown): PainelAfiliado {
     saques: (Array.isArray(r.saques) ? r.saques : []).map((x) => {
       const o = obj(x);
       return { ...(o as unknown as SaqueAfiliado), valor: num(o.valor) };
+    }),
+    produtos: (Array.isArray(r.produtos) ? r.produtos : []).map((x) => {
+      const o = obj(x);
+      return { id: num(o.id), titulo: String(o.titulo ?? ''), preco: num(o.preco), percentual: num(o.percentual), ganho: num(o.ganho) };
     }),
   };
 }
