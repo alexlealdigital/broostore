@@ -1,5 +1,6 @@
 import { ChevronRight, CreditCard, Lock, ShoppingCart } from 'lucide-react';
 import { Link, useParams } from 'wouter';
+import { ComissaoProdutoBox } from '@/components/afiliados/ComissaoProdutoBox';
 import { AgeGate } from '@/components/product/AgeGate';
 import { ClassificacaoBadge, TipoBadge } from '@/components/product/Badges';
 import { PriceBlock } from '@/components/product/PriceBlock';
@@ -115,6 +116,8 @@ function ProductView({ product }: { product: Product }) {
               Compra segura com Mercado Pago
             </p>
           </div>
+
+          <ComissaoProdutoBox produtoId={product.id} />
 
           <div className="mt-5">
             <TypeInfo tipo={product.tipo} />

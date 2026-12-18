@@ -17,6 +17,8 @@ Modelo Hotmart: **a loja tira a taxa dela, o afiliado recebe uma parte do que so
 - Vendas de criadores **antes** de `taxa_nova_desde` usam `taxa_antiga` (25%, a dos termos da época).
 - O painel do autor lê o repasse de `autor_repasse()` (preço − taxa − comissões não canceladas).
 - Reverter: `07b_taxa_loja_reverter.sql` (mantém as colunas, volta as funções do 05).
+- Transparência: `07d_comissao_publica.sql` cria `afl_comissoes_publicas()` (pública, só leitura). O site mostra a conta
+  em cada página de produto e a tabela "Quanto cada produto paga" em `/afiliados`.
 
 ## Como funciona
 

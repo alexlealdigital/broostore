@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { AcessoAfiliado } from '@/components/afiliados/AcessoAfiliado';
 import { CadastroAfiliado, RegrasPrograma } from '@/components/afiliados/CadastroAfiliado';
 import { PainelAfiliadoView } from '@/components/afiliados/PainelAfiliadoView';
+import { TabelaComissoes } from '@/components/afiliados/TabelaComissoes';
 import { PageShell } from '@/components/layout/PageShell';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/StateViews';
@@ -119,6 +120,8 @@ export default function Afiliados() {
           </section>
         </div>
       )}
+
+      {!afiliadoPronto && estado.fase !== 'carregando' && <TabelaComissoes />}
 
       {painel && !painel.cadastro && <CadastroAfiliado painel={painel} onPronto={(p) => setEstado({ fase: 'dentro', painel: p })} />}
 
