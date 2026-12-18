@@ -10,19 +10,19 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         :root {
-            --black: #000000;
-            --oxford-blue: #14213d;
-            --orange-web: #fca311;
+            --black: #14182B;
+            --oxford-blue: #1E2442;
+            --orange-web: #F0624A; /* crista da broo (antes laranja #F0624A) */
             --platinum: #e5e5e5;
             --white: #ffffff;
             --success-green: #27ae60;
             --error-red: #e74c3c;
-            --border-grey: #333333;
+            --border-grey: #2E3558;
             --font-heading: 'Poppins', sans-serif;
             --font-body: 'Lato', sans-serif;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: var(--font-body); background: #0a0a0a; color: var(--white); min-height: 100vh; }
+        body { font-family: var(--font-body); background: #14182B; color: var(--white); min-height: 100vh; }
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -75,7 +75,7 @@
             justify-content: center;
             gap: .5rem;
         }
-        .upload-area:hover, .upload-area.dragover { border-color: var(--orange-web); background: rgba(252,163,17,.05); }
+        .upload-area:hover, .upload-area.dragover { border-color: var(--orange-web); background: rgba(240,98,74,.05); }
         .upload-area i { font-size: 2.5rem; color: #444; }
         .upload-area p { color: #666; font-size: .9rem; }
         .upload-area strong { color: var(--orange-web); }
@@ -124,8 +124,8 @@
         }
         .preco-locked-msg {
             display: flex; align-items: center; gap: .5rem;
-            background: rgba(252,163,17,.08);
-            border: 1px solid rgba(252,163,17,.25);
+            background: rgba(240,98,74,.08);
+            border: 1px solid rgba(240,98,74,.25);
             border-radius: 8px;
             padding: .6rem .9rem;
             font-size: .8rem;
@@ -141,6 +141,15 @@
         }
         .afl-conta strong { color: var(--white); }
         .afl-ajuda { font-size: .78rem; color: #888; margin-top: .4rem; }
+        .afl-campo { display: flex; align-items: center; gap: .6rem; }
+        .afl-campo input { width: 6.5rem; text-align: center; font-size: 1.1rem; font-weight: 700; }
+        .afl-sufixo { color: #bbb; font-size: .9rem; }
+        .afl-atalhos { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+        .afl-atalhos button {
+            min-height: 36px; padding: 0 .8rem; border-radius: 999px; cursor: pointer;
+            background: transparent; color: #ddd; border: 1px solid var(--border-grey); font-size: .82rem;
+        }
+        .afl-atalhos button:hover, .afl-atalhos button:focus-visible { border-color: var(--white); color: var(--white); outline: none; }
 
         /* Classificação indicativa */
         .classif-grid {
@@ -241,7 +250,7 @@
             font-size: 1rem; font-weight: bold; cursor: pointer; transition: all .3s;
         }
         .btn-aceitar:disabled { opacity: .4; cursor: not-allowed; }
-        .btn-aceitar:not(:disabled):hover { background: #ffb700; }
+        .btn-aceitar:not(:disabled):hover { background: #FF7A63; }
 
         .hint { font-size: .78rem; color: #666; margin-top: .3rem; }
 
@@ -254,7 +263,7 @@
             display: flex; align-items: center; justify-content: center; gap: 8px;
             margin-top: .5rem;
         }
-        .btn-submit:hover { background: #ffb700; transform: translateY(-2px); }
+        .btn-submit:hover { background: #FF7A63; transform: translateY(-2px); }
         .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
         .msg { padding: .75rem 1rem; border-radius: 8px; font-size: .88rem; margin-bottom: 1.2rem; display: none; }
@@ -322,7 +331,7 @@
         .foto-metodo-btn:hover, .foto-metodo-btn.active {
             border-color: var(--orange-web);
             color: var(--orange-web);
-            background: rgba(252,163,17,.08);
+            background: rgba(240,98,74,.08);
         }
 
         .foto-url-input-wrap {
@@ -382,7 +391,7 @@
             color: #000;
         }
         .tipo-tab:not(.active):hover {
-            background: rgba(252,163,17,.12);
+            background: rgba(240,98,74,.12);
             color: var(--orange-web);
         }
 
@@ -485,14 +494,20 @@
             <!-- Comissão para afiliados -->
             <div class="form-group full" id="grupo-afiliados">
                 <label for="afiliado-pct"><i class="fas fa-handshake" style="margin-right:.3rem;"></i> Comissão para afiliados</label>
-                <select id="afiliado-pct" onchange="atualizarContaAfiliado()">
-                    <option value="0">Não participar (0%)</option>
-                    <option value="10">10% por venda indicada</option>
-                    <option value="20">20% por venda indicada</option>
-                    <option value="30">30% por venda indicada</option>
-                </select>
+                <div class="afl-campo">
+                    <input type="number" id="afiliado-pct" inputmode="numeric" min="0" max="30" step="1" value="0"
+                           aria-describedby="afl-conta afl-ajuda" oninput="atualizarContaAfiliado()" onblur="limitarPctAfiliado()">
+                    <span class="afl-sufixo">% por venda indicada</span>
+                </div>
+                <div class="afl-atalhos" role="group" aria-label="Atalhos de percentual">
+                    <button type="button" onclick="definirPctAfiliado(0)">Não participar</button>
+                    <button type="button" onclick="definirPctAfiliado(10)">10%</button>
+                    <button type="button" onclick="definirPctAfiliado(15)">15%</button>
+                    <button type="button" onclick="definirPctAfiliado(20)">20%</button>
+                    <button type="button" onclick="definirPctAfiliado(30)">30%</button>
+                </div>
                 <div class="afl-conta" id="afl-conta" aria-live="polite"></div>
-                <p class="afl-ajuda">Afiliados divulgam seu produto com um link próprio. Você só paga comissão quando a venda vem de uma indicação; nas outras vendas, recebe o valor cheio (menos a taxa da loja). Pode mudar quando quiser; vale para as próximas vendas.</p>
+                <p class="afl-ajuda" id="afl-ajuda">Digite de 0 a 30 (0 = não participa). Afiliados divulgam seu produto com um link próprio. Você só paga comissão quando a venda vem de uma indicação; nas outras vendas, recebe o valor cheio (menos a taxa da loja). Pode mudar quando quiser; vale para as próximas vendas.</p>
             </div>
 
             <!-- Classificação Indicativa -->
@@ -702,7 +717,7 @@
 
             <h3>5. Taxa da Plataforma e Afiliados</h3>
             <p>A BrooStore retém <strong>15% (quinze por cento)</strong> sobre o valor pago em cada venda. O autor recebe os <strong>85%</strong> restantes.</p>
-            <p>O autor pode, se quiser, oferecer uma <strong>comissão a afiliados</strong> (0%, 10%, 20% ou 30%), escolhida em cada produto. A comissão só é descontada nas vendas feitas pelo link de um afiliado e é calculada sobre o valor que sobra após a taxa da plataforma. Exemplo: produto de R$ 10,00 com 20% para afiliados — plataforma R$ 1,50, afiliado R$ 1,70, autor R$ 6,80. Em vendas reembolsadas, a comissão é cancelada.</p>
+            <p>O autor pode, se quiser, oferecer uma <strong>comissão a afiliados</strong> de 0% a 30%, escolhida em cada produto. A comissão só é descontada nas vendas feitas pelo link de um afiliado e é calculada sobre o valor que sobra após a taxa da plataforma. Exemplo: produto de R$ 10,00 com 20% para afiliados — plataforma R$ 1,50, afiliado R$ 1,70, autor R$ 6,80. Em vendas reembolsadas, a comissão é cancelada.</p>
             <p>Vendas realizadas antes de 17/12/2026 seguem a taxa de 25% vigente na época.</p>
 
             <h3>6. Política de Preços e Cupons de Desconto</h3>
@@ -836,9 +851,22 @@
     // ── Comissão para afiliados: mostra a divisão de uma venda ──
     const TAXA_LOJA = 15; // % (afiliados_config.taxa_loja)
     function brl(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    const PCT_MAX = 30; // o site promete "até 30%"
+    function lerPctAfiliado() {
+        const n = Math.round(parseFloat(document.getElementById('afiliado-pct').value));
+        return Number.isFinite(n) ? Math.min(PCT_MAX, Math.max(0, n)) : 0;
+    }
+    function limitarPctAfiliado() {
+        document.getElementById('afiliado-pct').value = String(lerPctAfiliado());
+        atualizarContaAfiliado();
+    }
+    function definirPctAfiliado(v) {
+        document.getElementById('afiliado-pct').value = String(v);
+        atualizarContaAfiliado();
+    }
     function atualizarContaAfiliado() {
         const preco = parseFloat(document.getElementById('preco').value) || 0;
-        const pct   = parseInt(document.getElementById('afiliado-pct').value, 10) || 0;
+        const pct   = lerPctAfiliado();
         const el    = document.getElementById('afl-conta');
         if (preco <= 0) { el.innerHTML = 'Informe o preço para ver quanto você recebe.'; return; }
         const taxa  = Math.round(preco * TAXA_LOJA) / 100;
@@ -1038,7 +1066,7 @@
 
         const payload = {
             title:          titulo,
-            afiliado_pct:   parseInt(document.getElementById('afiliado-pct').value, 10) || 0,
+            afiliado_pct:   lerPctAfiliado(),
             author:         autor        || null,
             category:       categoria,
             image_url:      novaImageUrl || null,

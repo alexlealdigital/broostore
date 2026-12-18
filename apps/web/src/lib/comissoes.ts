@@ -56,3 +56,12 @@ export async function buscarComissoes(ids?: number[]): Promise<ComissaoProduto[]
     return null;
   }
 }
+
+/** Uma busca só por visita, compartilhada por todos os cards da vitrine. */
+let todasPromessa: Promise<Map<number, ComissaoProduto> | null> | null = null;
+export function comissoesDaVitrine(): Promise<Map<number, ComissaoProduto> | null> {
+  if (!todasPromessa) {
+    todasPromessa = buscarComissoes().then((l) => (l ? new Map(l.map((c) => [c.produtoId, c])) : null));
+  }
+  return todasPromessa;
+}

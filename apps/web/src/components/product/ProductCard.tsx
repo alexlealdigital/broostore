@@ -1,4 +1,7 @@
+import { Percent } from 'lucide-react';
 import { Link } from 'wouter';
+import { useComissao } from '@/hooks/useComissao';
+import { formatBRL } from '@/lib/format';
 import { discountPercent } from '@/lib/format';
 import { RatingSummaryInline } from '@/components/ui/Stars';
 import type { Product, RatingSummary } from '@/types';
@@ -8,6 +11,7 @@ import { ProductImage } from './ProductImage';
 
 export function ProductCard({ product, rating }: { product: Product; rating?: RatingSummary }) {
   const pct = discountPercent(product.price, product.originalPrice);
+  const comissao = useComissao(product.id);
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-surface-line bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card-hover focus-within:ring-2 focus-within:ring-brand-500">
       <div className="relative aspect-[4/5] overflow-hidden bg-surface-alt">
@@ -49,6 +53,15 @@ export function ProductCard({ product, rating }: { product: Product; rating?: Ra
 
         <div className="mt-auto pt-2">
           <PriceBlock price={product.price} originalPrice={product.originalPrice} showBadge={false} />
+          {comissao && comissao.percentual > 0 && (
+            <p className="mt-2 flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold leading-4 text-emerald-800 sm:text-xs">
+              <Percent aria-hidden="true" className="h-3 w-3 shrink-0" />
+              <span>
+                Indique e ganhe <span className="whitespace-nowrap">{formatBRL(comissao.ganho)}</span>{' '}
+                <span className="whitespace-nowrap font-medium text-emerald-700">({comissao.percentual.toLocaleString('pt-BR')}%)</span>
+              </span>
+            </p>
+          )}
         </div>
       </div>
     </article>

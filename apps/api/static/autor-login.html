@@ -10,19 +10,19 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         :root {
-            --black: #000000;
-            --oxford-blue: #14213d;
-            --orange-web: #fca311;
+            --black: #14182B;
+            --oxford-blue: #1E2442;
+            --orange-web: #F0624A; /* crista da broo (antes laranja #F0624A) */
             --platinum: #e5e5e5;
             --white: #ffffff;
             --success-green: #27ae60;
             --error-red: #e74c3c;
-            --border-grey: #333333;
+            --border-grey: #2E3558;
             --font-heading: 'Poppins', sans-serif;
             --font-body: 'Lato', sans-serif;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: var(--font-body); background: #0a0a0a; color: var(--white); min-height: 100vh; }
+        body { font-family: var(--font-body); background: #14182B; color: var(--white); min-height: 100vh; }
  
         @keyframes spin { to { transform: rotate(360deg); } }
  
@@ -118,7 +118,7 @@
             display: flex; align-items: center; justify-content: center; gap: 8px;
             margin-top: .5rem;
         }
-        .btn-submit:hover { background: #ffb700; transform: translateY(-2px); }
+        .btn-submit:hover { background: #FF7A63; transform: translateY(-2px); }
         .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none; }
  
         .msg {
@@ -155,6 +155,7 @@
         }
         .header-brand { font-family: var(--font-heading); color: var(--orange-web); font-size: 1.2rem; }
         .header-brand span { color: var(--white); font-size: .85rem; font-family: var(--font-body); margin-left: .5rem; }
+        .header-brand span::before { content: '| '; }
         .header-actions { display: flex; gap: .75rem; align-items: center; }
  
         .btn-icon {
@@ -199,7 +200,7 @@
  
         .badge { display: inline-block; padding: .2rem .6rem; border-radius: 20px; font-size: .75rem; font-weight: bold; }
         .badge-green  { background: rgba(39,174,96,.2);  color: #2ecc71; }
-        .badge-yellow { background: rgba(252,163,17,.2); color: var(--orange-web); }
+        .badge-yellow { background: rgba(240,98,74,.2); color: var(--orange-web); }
         .badge-grey   { background: rgba(255,255,255,.1); color: #aaa; }
  
         .pix-panel {
@@ -216,6 +217,17 @@
  
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
         @media(max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+        /* celular: nada passa da largura da tela */
+        .form-row > * { min-width: 0; }
+        .pix-saldo { flex-wrap: wrap; gap: .25rem .75rem; }
+        @media(max-width: 600px) {
+            .main { padding: 1.25rem 1rem; }
+            .header { padding: .75rem 1rem; gap: .5rem; }
+            .header-brand { font-size: 1.05rem; line-height: 1.2; min-width: 0; }
+            .header-brand span::before { content: none; }
+            .header-brand span { display: block; margin-left: 0; font-size: .75rem; color: #aab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46vw; }
+            .btn-icon { padding: .5rem .7rem; white-space: nowrap; }
+        }
  
         .btn-green {
             width: 100%; padding: .85rem; background: var(--success-green); border: none;
@@ -316,7 +328,7 @@
             transition: all .3s; white-space: nowrap;
             display: flex; align-items: center; gap: 6px;
         }
-        .btn-criar-cupom:hover { background: #ffb700; }
+        .btn-criar-cupom:hover { background: #FF7A63; }
         .btn-criar-cupom:disabled { opacity: .5; cursor: not-allowed; }
         .cupom-hint {
             font-size: .75rem; color: #666; margin-bottom: 1rem;
@@ -426,7 +438,7 @@
  
 <div id="tela-dashboard">
     <header class="header">
-        <div class="header-brand">BrooStore <span id="autor-nome">| Autor</span></div>
+        <div class="header-brand">BrooStore <span id="autor-nome">Autor</span></div>
         <div class="header-actions">
             <button class="btn-icon" onclick="window.location.href='/static/autor-produto.html'">
                 <i class="fas fa-plus"></i> Novo Produto
@@ -646,7 +658,7 @@
             .eq('id', usuarioAtual.id).single();
  
         document.getElementById('autor-nome').textContent =
-            `| ${profile?.full_name || usuarioAtual.email}`;
+            `${profile?.full_name || usuarioAtual.email}`;
  
         const [produtosData] = await Promise.all([carregarProdutos(), carregarVendas(), carregarCupons()]);
         // popula select de produtos no formulário de cupom
