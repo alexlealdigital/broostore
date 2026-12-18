@@ -12,7 +12,7 @@ def _colunas():
 def test_tabelas_e_colunas_esperadas():
     cols = _colunas()
     assert set(cols) == {"vendedores", "cupons", "cobrancas", "produtos", "chaves_licenca", "sales",
-                         "planos_assinatura", "licencas", "planos_chave", "ativacoes_licenca"}
+                         "planos_assinatura", "licencas", "planos_chave", "ativacoes_licenca", "downloads"}
     assert cols["cobrancas"] == {"id", "external_reference", "cliente_nome", "cliente_email", "cliente_telefone", "valor",
                                  "valor_original", "status", "data_criacao", "product_id", "vendedor_codigo", "cupom_id",
                                  "observacoes"}
@@ -25,6 +25,9 @@ def test_tabelas_e_colunas_esperadas():
     assert cols["planos_chave"] == {"produto_id", "dias", "rotulo", "max_dispositivos", "prefixo"}
     assert cols["ativacoes_licenca"] == {"id", "chave_id", "device_id", "ativada_em", "ultimo_uso_em"}
     assert cols["sales"] == {"id", "product_id", "amount", "created_at"}
+    assert cols["downloads"] == {"id", "cobranca_id", "produto_id", "token_hash", "expira_em", "usos", "max_usos",
+                                 "revogado", "criado_em", "ultimo_uso_em"}
+    assert {"entrega", "arquivo_path"} <= cols["produtos"]
 
 
 def test_cupom_calculo():

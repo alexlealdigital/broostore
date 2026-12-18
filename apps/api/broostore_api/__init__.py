@@ -56,7 +56,9 @@ def create_app(config_overrides=None, role="web"):
             allow_headers.append("X-Admin-Token")
         cors.init_app(
             app,
-            origins=origins,
+            # Apps e jogos de criadores validam a chave de qualquer site (a rota só aceita
+            # chave + produto, tem limite por IP e não devolve dado pessoal sem máscara).
+            resources={r"/api/validar_chave": {"origins": "*"}, r"/*": {"origins": origins}},
             methods=CORS_METHODS,
             allow_headers=allow_headers,
             supports_credentials=False,

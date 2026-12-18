@@ -22,7 +22,16 @@ export interface ProductRow {
   intro?: string | null;
   sobre_autor?: string | null;
   specs?: string | null;
+  // Apps e jogos de criadores (migração 08)
+  entrega?: string | null;
+  plataformas?: string[] | null;
+  requisitos?: string | null;
+  suporte_email?: string | null;
+  versao_aprovada?: string | null;
 }
+
+/** Como o comprador recebe: PDF, arquivo para baixar ou chave gerada pela loja. */
+export type Entrega = 'pdf' | 'arquivo' | 'chave';
 
 /** Produto normalizado para a UI. */
 export interface Product {
@@ -45,6 +54,12 @@ export interface Product {
   intro: string | null;
   sobreAutor: string | null;
   specs: string | null;
+  // apps e jogos
+  entrega: Entrega;
+  plataformas: string[];
+  requisitos: string | null;
+  suporteEmail: string | null;
+  versao: string | null;
 }
 
 export interface RatingSummary {

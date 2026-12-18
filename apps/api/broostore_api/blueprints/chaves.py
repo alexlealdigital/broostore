@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request
 
 from ..config import get_settings
 from ..extensions import db, get_queue
-from ..models import AtivacaoLicenca, ChaveLicenca, PlanoChave
+from ..models import AtivacaoLicenca, ChaveLicenca, PlanoChave, Produto
 from ..services.licencas_chave import (calcular_expiracao, formato_valido, gerar_chave,
                                        normalizar_chave, situacao_licenca, tem_formato_novo)
 
@@ -38,6 +38,21 @@ def _limite_excedido(escopo, maximo, janela_s=60):
         return n > maximo
     except Exception:
         return False
+
+
+def _mascarar_email(email):
+    if not email or "@" not in email:
+        return email
+    nome, dominio = email.split("@", 1)
+    return f"{nome[:2]}***@{dominio}"
+
+
+def _cliente_exibido(chave):
+    """Apps de criadores (entrega por chave) recebem o e-mail mascarado; os apps da casa, inteiro."""
+    produto = db.session.get(Produto, chave.produto_id)
+    if produto is not None and (getattr(produto, "entrega", None) or "") == "chave":
+        return _mascarar_email(chave.cliente_email)
+    return chave.cliente_email
 
 
 def _resp_chave(status, codigo, mensagem, http, **extra):
@@ -125,7 +140,7 @@ def validar_chave():
             "message": "Chave de licença ativa.",
             "licenca": {
                 "chave": chave_serial,
-                "cliente": chave.cliente_email,
+                "cliente": _cliente_exibido(chave),
                 "data_ativacao": (chave.ativada_em or chave.vendida_em or agora).isoformat(),
                 "status_uso": "Ativa",
                 "plano": chave.plano,

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Revisão de apps e jogos · BrooStore</title>
+<style>
+  :root { --fundo:#14182B; --cartao:#1E2442; --borda:#2E3558; --texto:#F4F1EA; --suave:#9aa0b8; --broo:#F0624A; --ok:#2ecc71; --erro:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background:var(--fundo); color:var(--texto); }
+  header { position:sticky; top:0; z-index:5; background:var(--cartao); border-bottom:1px solid var(--borda); padding:.8rem 1.2rem;
+           display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:1.05rem; margin:0; margin-right:auto; }
+  header h1 span { color:var(--broo); }
+  main { max-width:960px; margin:0 auto; padding:1.2rem; }
+  input, select, textarea, button { font:inherit; }
+  input, select, textarea { background:rgba(255,255,255,.05); color:var(--texto); border:1px solid var(--borda); border-radius:8px; padding:.55rem .7rem; }
+  textarea { width:100%; min-height:70px; resize:vertical; }
+  button { cursor:pointer; border-radius:999px; border:1px solid var(--borda); background:rgba(255,255,255,.06); color:var(--texto);
+           padding:.55rem 1rem; min-height:40px; }
+  button:hover { border-color:var(--broo); }
+  button.primario { background:var(--broo); border-color:var(--broo); color:#fff; font-weight:600; }
+  button.ok { background:#1f8f55; border-color:#1f8f55; color:#fff; font-weight:600; }
+  button.perigo { border-color:#7a3530; color:var(--erro); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .entrar { max-width:380px; margin:12vh auto; background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:1.4rem; }
+  .entrar label { display:block; margin-bottom:.4rem; color:var(--suave); font-size:.9rem; }
+  .entrar input { width:100%; margin-bottom:1rem; }
+  .cartao { background:var(--cartao); border:1px solid var(--borda); border-radius:14px; padding:1.1rem 1.2rem; margin-bottom:1rem; }
+  .cartao h2 { font-size:1.05rem; margin:0 0 .3rem; }
+  .meta { color:var(--suave); font-size:.85rem; line-height:1.5; }
+  .meta code { color:var(--texto); word-break:break-all; }
+  .pilula { display:inline-block; padding:.1rem .55rem; border-radius:999px; font-size:.75rem; border:1px solid var(--borda); margin-right:.3rem; }
+  .pilula.em_revisao { border-color:var(--broo); color:var(--broo); }
+  .pilula.aprovado { border-color:var(--ok); color:var(--ok); }
+  .pilula.reprovado { border-color:var(--erro); color:var(--erro); }
+  .acoes { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.8rem; }
+  .resultado { margin-top:.6rem; font-size:.85rem; }
+  .resultado.ok { color:var(--ok); } .resultado.erro { color:var(--erro); }
+  .descricao { white-space:pre-wrap; font-size:.88rem; color:#cfd3e6; margin:.6rem 0 0; }
+  .vazio { color:var(--suave); text-align:center; padding:3rem 1rem; }
+  .lista-check { font-size:.82rem; color:var(--suave); margin:.6rem 0 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+
+<section class="entrar" id="tela-entrar">
+  <h1 style="font-size:1.1rem;margin:0 0 1rem;">Revisão de apps e jogos</h1>
+  <form id="form-entrar">
+    <label for="chave-admin">Chave de admin (ADMIN_SECRET_KEY)</label>
+    <input type="password" id="chave-admin" autocomplete="current-password" required>
+    <button class="primario" type="submit" style="width:100%;">Entrar</button>
+    <p class="resultado erro" id="erro-entrar" role="alert"></p>
+  </form>
+</section>
+
+<div id="tela-painel" hidden>
+  <header>
+    <h1><span>BrooStore</span> · Revisão de apps e jogos</h1>
+    <label for="filtro" class="meta">Mostrar</label>
+    <select id="filtro">
+      <option value="em_revisao">Em revisão</option>
+      <option value="reprovado">Reprovados</option>
+      <option value="aprovado">Aprovados</option>
+      <option value="rascunho">Rascunhos</option>
+      <option value="todos">Todos</option>
+    </select>
+    <button id="btn-atualizar" type="button">Atualizar</button>
+    <button id="btn-sair" type="button">Sair</button>
+  </header>
+  <main>
+    <p class="meta" style="margin-top:0;">Antes de aprovar: baixe o arquivo, rode o antivírus do Windows (botão direito → Verificar com o Microsoft Defender), abra num computador de teste e confira se a página de venda diz a verdade.</p>
+    <div id="lista" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+  const API = '';  // mesma origem (esta página é servida pela API)
+  const ROTULO_ENTREGA = { arquivo: 'Arquivo para baixar', chave: 'Chave de acesso' };
+  const ROTULO_STATUS = { em_revisao: 'em revisão', aprovado: 'aprovado', reprovado: 'reprovado', rascunho: 'rascunho' };
+  let chave = '';
+  try { chave = sessionStorage.getItem('broo_admin') || ''; } catch (_) {}
+
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const bytes = n => !n ? '' : n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(n / 1024) + ' KB';
+  const linkSeguro = u => /^https:\/\//i.test(u || '') ? u : '';
+
+  async function chamar(caminho, opcoes = {}) {
+    const r = await fetch(API + caminho, { ...opcoes, headers: { 'Content-Type': 'application/json', 'X-Admin-Key': chave, ...(opcoes.headers || {}) } });
+    let j = {};
+    try { j = await r.json(); } catch (_) {}
+    if (r.status === 401) { sair(); throw new Error('Chave inválida.'); }
+    if (!r.ok || j.status === 'error') throw new Error(j.message || 'Falha (' + r.status + ').');
+    return j;
+  }
+
+  function sair() {
+    chave = '';
+    try { sessionStorage.removeItem('broo_admin'); } catch (_) {}
+    document.getElementById('tela-painel').hidden = true;
+    document.getElementById('tela-entrar').hidden = false;
+  }
+
+  document.getElementById('form-entrar').addEventListener('submit', async e => {
+    e.preventDefault();
+    chave = document.getElementById('chave-admin').value.trim();
+    const erro = document.getElementById('erro-entrar');
+    erro.textContent = '';
+    try {
+      await carregar();
+      try { sessionStorage.setItem('broo_admin', chave); } catch (_) {}
+      document.getElementById('chave-admin').value = '';
+    } catch (err) { erro.textContent = err.message; }
+  });
+  document.getElementById('btn-sair').onclick = sair;
+  document.getElementById('btn-atualizar').onclick = () => carregar().catch(() => {});
+  document.getElementById('filtro').onchange = () => carregar().catch(() => {});
+
+  async function carregar() {
+    const filtro = document.getElementById('filtro').value;
+    const j = await chamar('/api/admin/revisao?status=' + encodeURIComponent(filtro));
+    document.getElementById('tela-entrar').hidden = true;
+    document.getElementById('tela-painel').hidden = false;
+    const lista = document.getElementById('lista');
+    if (!j.itens.length) { lista.innerHTML = '<p class="vazio">Nada por aqui.</p>'; return; }
+    lista.innerHTML = j.itens.map(cartao).join('');
+  }
+
+  function cartao(p) {
+    const link = linkSeguro(p.link);
+    const temArquivo = p.entrega === 'arquivo' && p.arquivo_path;
+    const versaoNova = p.versao_aprovada && p.versao && p.versao !== p.versao_aprovada;
+    return `
+    <article class="cartao" id="p-${p.id}">
+      <h2>${esc(p.title)} <span class="meta">#${p.id} · R$ ${Number(p.price || 0).toFixed(2).replace('.', ',')}</span></h2>
+      <p class="meta">
+        <span class="pilula ${esc(p.revisao_status)}">${esc(ROTULO_STATUS[p.revisao_status] || p.revisao_status)}</span>
+        <span class="pilula">${esc(ROTULO_ENTREGA[p.entrega] || p.entrega)}</span>
+        ${(p.plataformas || []).map(x => `<span class="pilula">${esc(x)}</span>`).join('')}
+        ${p.liberado ? '<span class="pilula aprovado">já vendia antes</span>' : ''}<br>
+        Autor: ${esc(p.autor_email || '—')} · Suporte: ${esc(p.suporte_email || '—')}<br>
+        ${temArquivo ? `Arquivo: <code>${esc(p.arquivo_nome)}</code> ${esc(bytes(p.arquivo_bytes))} · versão ${esc(p.versao || '—')}${versaoNova ? ` (aprovada: ${esc(p.versao_aprovada)})` : ''}<br>
+        SHA-256 declarado: <code>${esc(p.arquivo_sha256 || '—')}</code><br>` : ''}
+        ${p.entrega === 'chave' ? `Chave: ${p.chave_dias ? esc(p.chave_dias) + ' dias' : 'vitalícia'} · ${esc(p.chave_aparelhos || 1)} aparelho(s)<br>` : ''}
+        ${link ? `Link: <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="color:var(--broo);">${esc(link)}</a><br>` : ''}
+        ${p.requisitos ? `Requisitos: ${esc(p.requisitos)}<br>` : ''}
+        ${p.revisao_nota ? `Última nota: ${esc(p.revisao_nota)}` : ''}
+      </p>
+      ${(p.descricao || p.intro) ? `<p class="descricao">${esc([p.descricao, p.intro].filter(Boolean).join("\n\n"))}</p>` : ''}
+      <ul class="lista-check">
+        <li>A descrição bate com o que o app faz?</li>
+        <li>Sem conteúdo proibido, golpe ou coleta escondida de dados?</li>
+        ${p.entrega === 'chave' ? '<li>Uma chave de teste funciona no app?</li>' : ''}
+      </ul>
+      <div class="acoes">
+        ${temArquivo ? `<button type="button" onclick="baixar(${p.id}, this)">Baixar arquivo</button>
+        <button type="button" onclick="verificar(${p.id}, this)">Conferir arquivo</button>` : ''}
+      </div>
+      <label class="meta" for="nota-${p.id}" style="display:block;margin-top:.8rem;">Recado para o autor (obrigatório para reprovar)</label>
+      <textarea id="nota-${p.id}" maxlength="1000" placeholder="Ex: falta o ícone; a descrição promete multiplayer e o jogo não tem."></textarea>
+      <div class="acoes">
+        <button type="button" class="ok" onclick="decidir(${p.id}, 'aprovar', this)">Aprovar e publicar</button>
+        <button type="button" class="perigo" onclick="decidir(${p.id}, 'reprovar', this)">Reprovar</button>
+      </div>
+      <p class="resultado" id="res-${p.id}" role="status"></p>
+    </article>`;
+  }
+
+  function resultado(id, texto, tipo) {
+    const el = document.getElementById('res-' + id);
+    el.textContent = texto;
+    el.className = 'resultado ' + (tipo || '');
+  }
+
+  async function baixar(id, btn) {
+    btn.disabled = true;
+    try {
+      const j = await chamar(`/api/admin/revisao/${id}/arquivo`);
+      window.open(j.url, '_blank', 'noopener');
+      resultado(id, 'Link de 10 minutos aberto em outra aba.', 'ok');
+    } catch (e) { resultado(id, e.message, 'erro'); }
+    btn.disabled = false;
+  }
+
+  async function verificar(id, btn) {
+    btn.disabled = true;
+    resultado(id, 'Baixando e conferindo (arquivos grandes levam um minuto)...');
+    try {
+      const j = await chamar(`/api/admin/revisao/${id}/verificar`, { method: 'POST' });
+      const av = { limpo: 'antivírus: limpo', infectado: 'ANTIVÍRUS: AMEAÇA ENCONTRADA', erro: 'antivírus: erro', indisponivel: 'antivírus do servidor indisponível (use o Defender)' }[j.antivirus];
+      const ok = j.confere && j.antivirus !== 'infectado';
+      resultado(id, (j.confere ? 'Arquivo íntegro (SHA-256 confere)' : 'ATENÇÃO: o SHA-256 não confere com o declarado') + ' · ' + bytes(j.bytes) + ' · ' + av, ok ? 'ok' : 'erro');
+    } catch (e) { resultado(id, e.message, 'erro'); }
+    btn.disabled = false;
+  }
+
+  async function decidir(id, acao, btn) {
+    const nota = document.getElementById('nota-' + id).value.trim();
+    if (acao === 'reprovar' && !nota) { resultado(id, 'Escreva o que o autor precisa corrigir.', 'erro'); return; }
+    if (acao === 'aprovar' && !confirm('Aprovar e colocar à venda agora?')) return;
+    btn.disabled = true;
+    try {
+      await chamar(`/api/admin/revisao/${id}`, { method: 'POST', body: JSON.stringify({ acao, nota }) });
+      resultado(id, acao === 'aprovar' ? 'Aprovado. O autor recebeu um e-mail.' : 'Reprovado. O autor recebeu o recado por e-mail.', 'ok');
+      setTimeout(() => carregar().catch(() => {}), 1200);
+    } catch (e) { resultado(id, e.message, 'erro'); btn.disabled = false; }
+  }
+
+  if (chave) carregar().catch(() => sair());
+</script>
+</body>
+</html>

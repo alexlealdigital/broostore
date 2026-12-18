@@ -202,6 +202,11 @@
         .badge-green  { background: rgba(39,174,96,.2);  color: #2ecc71; }
         .badge-yellow { background: rgba(240,98,74,.2); color: var(--orange-web); }
         .badge-grey   { background: rgba(255,255,255,.1); color: #aaa; }
+        .badge-red    { background: rgba(231,76,60,.18); color: #ff8a7a; }
+        .chaves-resumo { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: .9rem; color: #cfd3e6; }
+        .chaves-resumo strong { color: var(--white); font-size: 1.1rem; }
+        .chave-cod { font-family: monospace; font-size: .85rem; word-break: break-all; }
+        .chave-cod .badge { white-space: nowrap; font-family: var(--font-body); }
  
         .pix-panel {
             background: var(--oxford-blue); border: 1px solid var(--border-grey);
@@ -502,6 +507,25 @@
                 </div>
             </div>
  
+            <!-- ══ SEÇÃO CHAVES (apps e jogos vendidos por chave ou por códigos) ══ -->
+            <div class="section" id="secao-chaves" style="display:none;">
+                <div class="section-header">
+                    <h3 class="section-title"><i class="fas fa-key" style="color:var(--orange-web);margin-right:.5rem;"></i>
+                        Chaves · <span id="chaves-titulo"></span></h3>
+                    <button class="btn-acao" onclick="fecharChaves()" title="Fechar"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="chaves-resumo">
+                    <span>Vendidas: <strong id="chaves-vend">0</strong></span>
+                </div>
+                <div id="msg-chaves" class="msg"></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Chave</th><th>Comprador</th><th>Vendida em</th><th>Aparelhos</th><th>Ações</th></tr></thead>
+                        <tbody id="tabela-chaves"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- ══ SEÇÃO CUPONS ══ -->
             <div class="section">
                 <div class="section-header">
@@ -883,7 +907,7 @@
     /* ── Produtos ── */
     async function carregarProdutos() {
         const { data: produtos, error } = await sb
-            .from('products').select('id, title, price, category, active, afiliado_pct')
+            .from('products').select('id, title, price, category, active, afiliado_pct, entrega, revisao_status, revisao_nota, liberado')
             .eq('author_id', usuarioAtual.id)
             .order('id', { ascending: false });
  
@@ -916,9 +940,18 @@
             const notaAfl = pctAfl > 0 ? ` · afiliados ${pctAfl}%` : '';
             const notaComissao = rp && Number(rp.comissao_afiliados) > 0
                 ? `<br><small style="color:#555;font-size:.75rem;">afiliados: −${fmt(rp.comissao_afiliados)}</small>` : '';
-            const badgeAtivo = ativo
+            const entrega = p.entrega || 'pdf';
+            let badgeAtivo = ativo
                 ? `<span class="badge badge-green">ativo</span>`
                 : `<span class="badge badge-grey">inativo</span>`;
+            if (entrega !== 'pdf') {
+                const rev = p.revisao_status;
+                if (rev === 'em_revisao') badgeAtivo = (p.liberado ? badgeAtivo + '<br>' : '') + `<span class="badge badge-yellow" title="Avisamos por e-mail quando terminar">em revisão</span>`;
+                else if (rev === 'reprovado') badgeAtivo = `<span class="badge badge-red" title="${esc(p.revisao_nota || '')}">ajustar</span>`;
+                else if (rev === 'rascunho') badgeAtivo = `<span class="badge badge-grey">rascunho</span>`;
+            }
+            const btnChaves = entrega === 'chave'
+                ? `<button class="btn-acao btn-editar" onclick="abrirChaves(${p.id})" title="Chaves"><i class="fas fa-key"></i></button>` : '';
             const btnDesativar = ativo
                 ? `<button class="btn-acao btn-desativar" onclick="toggleAtivo(${p.id}, false)" title="Desativar"><i class="fas fa-eye-slash"></i></button>`
                 : `<button class="btn-acao btn-ativar"    onclick="toggleAtivo(${p.id}, true)"  title="Ativar"><i class="fas fa-eye"></i></button>`;
@@ -932,6 +965,7 @@
                     <td>${badgeAtivo}</td>
                     <td style="white-space:nowrap;">
                         <button class="btn-acao btn-editar" onclick="editarProduto(${p.id})" title="Editar"><i class="fas fa-pencil-alt"></i></button>
+                        ${btnChaves}
                         ${btnDesativar}
                     </td>
                 </tr>`;
@@ -1012,6 +1046,74 @@
         pedirConfirm(produtoId, novoValor, nome);
     }
  
+    function esc(t) {
+        return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ── Chaves (apps e jogos) ──
+    let chavesProduto = null;
+
+    function msgChaves(texto, tipo) {
+        const el = document.getElementById('msg-chaves');
+        el.textContent = texto || '';
+        el.className = 'msg' + (texto ? ' ' + (tipo || 'success') : '');
+    }
+
+    function erroChaves(e) {
+        const m = String(e?.message || e || '');
+        if (m.includes('nao_e_seu')) return 'Este produto não é seu.';
+        if (m.includes('Could not find') || m.includes('does not exist')) return 'A área de chaves ainda não foi ativada na loja.';
+        return 'Não deu certo. Tente de novo.';
+    }
+
+    function renderChaves(d) {
+        document.getElementById('chaves-vend').textContent = d?.vendidas ?? 0;
+        const itens = d?.itens || [];
+        document.getElementById('tabela-chaves').innerHTML = itens.length ? itens.map(c => `
+            <tr style="${c.revogada ? 'opacity:.55;' : ''}">
+                <td class="chave-cod">${esc(c.chave)}${c.revogada ? '<br><span class="badge badge-red">cancelada</span>' : ''}</td>
+                <td>${esc(c.cliente || '—')}</td>
+                <td>${c.vendida_em ? fmtData(c.vendida_em) : '—'}</td>
+                <td>${Number(c.aparelhos || 0)}</td>
+                <td style="white-space:nowrap;">
+                    ${c.revogada
+                        ? `<button class="btn-acao btn-ativar" onclick="revogarChave(${c.id}, false)" title="Reativar"><i class="fas fa-undo"></i></button>`
+                        : `<button class="btn-acao btn-desativar" onclick="revogarChave(${c.id}, true)" title="Cancelar chave"><i class="fas fa-ban"></i></button>`}
+                    ${Number(c.aparelhos) > 0 ? `<button class="btn-acao btn-editar" onclick="liberarAparelhos(${c.id})" title="Liberar aparelhos (cliente trocou de computador)"><i class="fas fa-mobile-alt"></i></button>` : ''}
+                </td>
+            </tr>`).join('') : `<tr><td colspan="5" class="empty">Nenhuma venda ainda.</td></tr>`;
+    }
+
+    async function abrirChaves(produtoId) {
+        chavesProduto = produtoId;
+        const linha = [...document.querySelectorAll('#tabela-produtos tr')].find(tr => tr.querySelector(`[onclick*="abrirChaves(${produtoId})"]`));
+        document.getElementById('chaves-titulo').textContent = linha?.querySelector('strong')?.textContent || '';
+        msgChaves('');
+        const sec = document.getElementById('secao-chaves');
+        sec.style.display = 'block';
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const { data, error } = await sb.rpc('autor_chaves', { p_produto: produtoId });
+        if (error) return msgChaves(erroChaves(error), 'error');
+        renderChaves(data);
+    }
+
+    function fecharChaves() { document.getElementById('secao-chaves').style.display = 'none'; chavesProduto = null; }
+
+    async function revogarChave(id, revogar) {
+        if (revogar && !confirm('Cancelar esta chave? O app deixa de aceitar a chave na próxima abertura.')) return;
+        const { data, error } = await sb.rpc('autor_revogar_chave', { p_chave: id, p_revogar: revogar });
+        if (error) return msgChaves(erroChaves(error), 'error');
+        renderChaves(data);
+        msgChaves(revogar ? 'Chave cancelada.' : 'Chave reativada.');
+    }
+
+    async function liberarAparelhos(id) {
+        const { data, error } = await sb.rpc('autor_liberar_aparelhos', { p_chave: id });
+        if (error) return msgChaves(erroChaves(error), 'error');
+        renderChaves(data);
+        msgChaves('Aparelhos liberados: o cliente pode ativar no computador novo.');
+    }
+
     function editarProduto(produtoId) {
         window.location.href = `/static/autor-produto.html?edit=${produtoId}`;
     }

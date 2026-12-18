@@ -4,13 +4,14 @@
  * passou a ser 100% digital, nenhum produto de tipo fisico aparece (vitrine, pagina ou checkout).
  */
 import { areaDoTipo, normalizarClassificacao, normalizarTipo, tipoForaDaLoja } from './categorias';
+import { normalizarEntrega, normalizarPlataformas } from './entrega';
 import { toNumber } from './format';
 import { getSupabase } from './supabase';
 import type { Distribution, Product, ProductRow, RatingsMap, ReviewRow } from '@/types';
 
 /** Colunas que o site antigo ja selecionava (todas existem no banco). */
 export const CATALOG_COLUMNS =
-  'id, title, author, price, original_price, image_url, category, link, descricao, active, classificacao, tipo, created_at';
+  'id, title, author, price, original_price, image_url, category, link, descricao, active, classificacao, tipo, created_at, entrega, plataformas';
 
 const HIDDEN_IDS = new Set([99]);
 
@@ -66,6 +67,11 @@ export function normalizeProduct(row: ProductRow): Product | null {
     intro: optionalText(row.intro),
     sobreAutor: optionalText(row.sobre_autor),
     specs: optionalText(row.specs),
+    entrega: normalizarEntrega(row.entrega),
+    plataformas: normalizarPlataformas(row.plataformas),
+    requisitos: optionalText(row.requisitos),
+    suporteEmail: optionalText(row.suporte_email),
+    versao: optionalText(row.versao_aprovada),
   };
 }
 

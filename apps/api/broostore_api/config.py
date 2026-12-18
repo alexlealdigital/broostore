@@ -66,6 +66,7 @@ DEFAULT_MELHOR_ENVIO_URL = "https://www.melhorenvio.com.br/api/v2"
 DEFAULT_MELHOR_ENVIO_EMAIL = "entrega.broo@zohomail.com"
 DEFAULT_BROOSTOCK_URL = "https://brootechstock.netlify.app/login"
 DEFAULT_LOJA_URL = "https://broostore.com.br"  # onde o cliente renova a chave de um app
+DEFAULT_API_PUBLIC_URL = "https://mercadopago-final.onrender.com"  # links de download por compra
 
 # Política de retry do job (F1): 5 tentativas com espera crescente (segundos).
 JOB_RETRY_MAX = 5
@@ -109,6 +110,7 @@ class Settings:
     dashboard_origin: Optional[str]
     cors_extra_origins: tuple = ()
     rq_scheduler_interval_s: int = DEFAULT_RQ_SCHEDULER_INTERVAL_S
+    api_public_url: str = DEFAULT_API_PUBLIC_URL
 
     @property
     def redis_url(self) -> str:
@@ -183,6 +185,7 @@ def get_settings() -> Settings:
         dashboard_origin=env.get("DASHBOARD_ORIGIN") or None,
         cors_extra_origins=_split_origins(env.get("CORS_EXTRA_ORIGINS")),
         rq_scheduler_interval_s=_positive_int(env.get("RQ_SCHEDULER_INTERVAL"), DEFAULT_RQ_SCHEDULER_INTERVAL_S),
+        api_public_url=(env.get("API_PUBLIC_URL") or DEFAULT_API_PUBLIC_URL).rstrip("/"),
     )
 
 

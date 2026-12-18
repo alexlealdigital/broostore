@@ -13,6 +13,7 @@ from .. import apps_config
 from ..extensions import db
 from ..models import ChaveLicenca, PlanoAssinatura
 from . import chaves as chaves_service
+from . import downloads as downloads_service
 from . import email as email_service
 from . import licencas as licencas_service
 
@@ -38,6 +39,28 @@ class Cumprimento:
     chave_expira_em: Optional[datetime] = None
     chave_rotulo: Optional[str] = None
     chave_renovada: bool = False
+    # --- link pessoal de download (apps/jogos com arquivo e PDFs) ---
+    link_download: Optional[str] = None
+    nota_download: Optional[str] = None
+
+
+NOTA_DOWNLOAD = (f"Este link é só seu: vale {downloads_service.DIAS_VALIDADE} dias e "
+                 f"{downloads_service.MAX_USOS} downloads. Perdeu? Peça outro em broostore.com.br/reenviar.")
+
+
+def _entrega(produto):
+    return (getattr(produto, "entrega", None) or "").strip().lower() or None
+
+
+def _eh_download_pessoal(produto):
+    """Arquivo de app/jogo, ou PDF cujo arquivo está no Storage (link antigo vira token)."""
+    entrega = _entrega(produto)
+    if entrega == "arquivo":
+        return True
+    if entrega == "chave":
+        return False
+    tipo = getattr(produto, "tipo", None) or "ebook"
+    return tipo not in ("fisico", "assinatura", "game", "app") and downloads_service.caminho_storage(produto) is not None
 
 
 def cumprir_pedido(produto, cobranca) -> Cumprimento:
@@ -72,7 +95,14 @@ def cumprir_pedido(produto, cobranca) -> Cumprimento:
             resultado.app_slug = licenca_ativa.app_slug
             resultado.licenca_email = licenca_ativa.cliente_email
 
-    elif produto.tipo in ["game", "app"]:
+    elif _entrega(produto) == "arquivo":
+        if not getattr(produto, "arquivo_path", None):
+            db.session.rollback()
+            raise EntregaErro(f"Produto {produto.id} sem arquivo aprovado")
+        resultado.link_download = downloads_service.emitir(cobranca, produto)
+        resultado.nota_download = NOTA_DOWNLOAD
+
+    elif produto.tipo in ["game", "app"] or _entrega(produto) == "chave":
         aplicada = chaves_service.chave_ja_aplicada(cobranca)
         gerada = None if aplicada is not None else chaves_service.gerar_ou_renovar_chave_app(produto, cobranca)
         if aplicada is not None:
@@ -110,6 +140,14 @@ def cumprir_pedido(produto, cobranca) -> Cumprimento:
                 db.session.rollback()
                 raise EntregaErro(f"Estoque esgotado: {produto.id}")
 
+    # PDF com arquivo no Storage: link pessoal em vez do link de 10 anos.
+    if resultado.link_download is None and produto.id != PRODUTO_COMPRESSAO_PDF and _eh_download_pessoal(produto):
+        try:
+            resultado.link_download = downloads_service.emitir(cobranca, produto)
+            resultado.nota_download = NOTA_DOWNLOAD
+        except Exception as e:  # nunca deixa de entregar: cai no link antigo
+            logger.error(f"[WORKER] Link pessoal falhou ({produto.id}); usando o link antigo: {e}")
+
     return resultado
 
 
@@ -134,11 +172,16 @@ def enviar_email_entrega(cobranca, produto, cumprimento: Cumprimento) -> bool:
             expira_em=cumprimento.licenca_expira_em,
             app_slug=cumprimento.app_slug or apps_config.APP_PADRAO,
         )
+    entrega = _entrega(produto)
     return email_service.enviar_email_confirmacao(
         destinatario=cobranca.cliente_email,
         nome_cliente=cobranca.cliente_nome,
         valor=cobranca.valor,
-        link_produto=produto.link_download,
+        link_produto=cumprimento.link_download or produto.link_download,
+        rotulo_botao=("Baixar o app" if entrega == "arquivo" else
+                      "Abrir o app" if entrega == "chave" else None),
+        nota_download=cumprimento.nota_download,
+        eh_app=(entrega == "arquivo"),
         cobranca=cobranca,
         nome_produto=produto.nome,
         chave_acesso=cumprimento.chave_entregue,

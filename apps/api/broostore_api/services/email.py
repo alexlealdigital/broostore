@@ -7,6 +7,7 @@
 Todos os textos/HTML foram portados SEM alteração de conteúdo. Cada função de
 envio retorna True/False (nunca levanta), como no original.
 """
+import html
 import json
 import logging
 import smtplib
@@ -184,12 +185,16 @@ body{{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0;padding:0
 
 
 def enviar_email_confirmacao(destinatario, nome_cliente, valor, link_produto, cobranca, nome_produto, chave_acesso=None,
-                             expira_em=None, rotulo_plano=None, renovada=False):
+                             expira_em=None, rotulo_plano=None, renovada=False, rotulo_botao=None,
+                             nota_download=None, eh_app=False):
     """Envia email de entrega do produto.
 
     ``expira_em``/``rotulo_plano``/``renovada`` só vêm para chaves geradas na compra
     (planos_chave): mostram a validade e avisam quando a chave foi renovada. Chave do estoque
-    pré-carregado chega sem eles e o e-mail continua exatamente o de sempre."""
+    pré-carregado chega sem eles e o e-mail continua exatamente o de sempre.
+
+    Apps e jogos de criadores: ``rotulo_botao`` troca o texto do botão, ``nota_download``
+    explica o link pessoal (validade e cliques) e ``eh_app`` troca o "e-book" do assunto por "download"."""
     cred = _credenciais()
     if cred is None:
         logger.error("[WORKER] ERRO: Credenciais de email não configuradas.")
@@ -253,6 +258,15 @@ def enviar_email_confirmacao(destinatario, nome_cliente, valor, link_produto, co
                 <a href="{link_produto}" style="background-color: #27ae60; color: white; padding: 14px 28px; text-decoration: none; border-radius: 25px; font-weight: bold;">📥 Baixar o Instalador</a>
             </div>
         """
+    elif eh_app:
+        assunto = f"BrooStore: Seu download de \"{nome_produto}\" está pronto! 🎮"
+        instrucoes_entrega = f"""
+            <p>Agradecemos por escolher a <strong>BrooStore</strong>! Seu pagamento de <strong>R$ {_brl(valor)}</strong> foi confirmado.</p>
+            <h2>Pronto para instalar!</h2>
+            <div style="text-align: center; margin: 25px 0;">
+                <a href="{link_produto}" style="background-color: #F0624A; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 25px; font-weight: bold;">📥 {html.escape(rotulo_botao or "Baixar agora")}</a>
+            </div>
+        """
     else:
         assunto = f"BrooStore: Seu e-book \"{nome_produto}\" está pronto! 🎉"
         instrucoes_entrega = f"""
@@ -262,6 +276,12 @@ def enviar_email_confirmacao(destinatario, nome_cliente, valor, link_produto, co
                 <a href="{link_produto}" style="background-color: #f59e0b; color: #14213d; padding: 14px 28px; text-decoration: none; border-radius: 25px; font-weight: bold;">📥 Baixar Meu E-book</a>
             </div>
         """
+
+    if rotulo_botao and not eh_app:
+        instrucoes_entrega = (instrucoes_entrega.replace("📥 Baixar o Instalador", "📥 " + html.escape(rotulo_botao))
+                              .replace("📥 Baixar Meu E-book", "📥 " + html.escape(rotulo_botao)))
+    if nota_download:
+        instrucoes_entrega += f'<p style="font-size:0.85em; color:#888;">{html.escape(nota_download)}</p>'
 
     corpo_html = f"""<!DOCTYPE html>
 <html>
@@ -427,3 +447,33 @@ def enviar_contato(nome, email_remetente, assunto, mensagem):
     if email.get("id"):
         return "ok"
     return "falha"
+
+
+def enviar_email_simples(destinatario, assunto, paragrafos, botao=None):
+    """E-mail curto da loja (avisos ao autor: revisão, estoque de códigos, reenvio).
+
+    ``paragrafos``: lista de textos (escapados aqui). ``botao``: (rótulo, url) opcional."""
+    cred = _credenciais()
+    if cred is None or not destinatario:
+        return False
+    smtp_server, email_user, email_pass = cred
+    corpo = "".join(f"<p>{html.escape(str(p))}</p>" for p in paragrafos)
+    if botao:
+        corpo += ('<p style="text-align:center;margin:24px 0;"><a href="' + html.escape(botao[1], quote=True)
+                  + '" style="background:#F0624A;color:#fff;padding:12px 24px;border-radius:24px;'
+                  'text-decoration:none;font-weight:bold;">' + html.escape(botao[0]) + "</a></p>")
+    corpo_html = (
+        '<!DOCTYPE html><html><head><meta charset="UTF-8"></head>'
+        '<body style="font-family:Arial,sans-serif;line-height:1.6;color:#222;background:#f4f4f4;margin:0;">'
+        '<div style="max-width:600px;margin:20px auto;background:#fff;border-radius:8px;overflow:hidden;">'
+        '<div style="background:#14182B;color:#fff;padding:22px 28px;font-size:1.3em;font-weight:bold;">BrooStore</div>'
+        f'<div style="padding:24px 28px;">{corpo}</div>'
+        '<div style="padding:16px 28px;font-size:0.85em;color:#777;border-top:1px solid #eee;">'
+        'Em caso de dúvidas, responda este e-mail.</div></div></body></html>')
+    msg = _montar(assunto, email_user, destinatario, corpo_html)
+    try:
+        _enviar_smtp(msg, smtp_server, email_user, email_pass, timeout=10)
+        return True
+    except Exception as exc:
+        logger.error(f"[EMAIL] Falha no envio para {destinatario}: {exc}")
+        return False

@@ -400,6 +400,35 @@
         #secao-digital { display: block; }
 
         .divider { border: none; border-top: 1px solid var(--border-grey); margin: 1.5rem 0; }
+
+        /* Apps e jogos de criadores */
+        .escolha { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .6rem; margin-bottom: 1.6rem; }
+        .escolha.col1 { grid-template-columns: 1fr; }
+        .escolha label { display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .9rem; border: 1px solid var(--border-grey);
+            border-radius: 12px; cursor: pointer; background: rgba(255,255,255,.03); font-size: .9rem; line-height: 1.35; min-height: 44px; }
+        .escolha label:has(input:checked) { border-color: var(--orange-web); background: rgba(240,98,74,.08); }
+        .escolha input { accent-color: var(--orange-web); margin-top: .2rem; flex: none; }
+        .escolha span { min-width: 0; flex: 1; white-space: normal; overflow-wrap: break-word; }
+        /* dentro de .form-group os rótulos viram título laranja: aqui eles são opções */
+        .form-group .escolha label, .form-group .plataformas label { text-transform: none; letter-spacing: normal;
+            font-weight: normal; color: var(--white); margin-bottom: 0; font-size: .9rem; }
+        .form-group .escolha label { display: flex; }
+        .escolha input[type=radio], .plataformas input[type=checkbox] { width: auto; min-width: 0; height: auto; padding: 0;
+            border: 0; background: none; box-shadow: none; flex: none; }
+        .form-group .plataformas label { display: inline-flex; font-size: .85rem; }
+        .escolha small { display: block; color: #9aa0b8; font-size: .78rem; margin-top: .15rem; }
+        .plataformas { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .plataformas label { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border: 1px solid var(--border-grey);
+            border-radius: 999px; cursor: pointer; font-size: .85rem; min-height: 40px; }
+        .plataformas label:has(input:checked) { border-color: var(--orange-web); color: var(--orange-web); }
+        .plataformas input { accent-color: var(--orange-web); }
+        .aviso-revisao { border: 1px solid var(--border-grey); border-left: 4px solid var(--orange-web); border-radius: 10px;
+            padding: .8rem 1rem; font-size: .88rem; color: #cfd3e6; margin-bottom: 1rem; line-height: 1.45; }
+        .aviso-revisao.reprovado { border-left-color: var(--error-red); }
+        .aviso-revisao.aprovado { border-left-color: var(--success-green); }
+        .sub-grupo { display: none; }
+        .sub-grupo.ativo { display: block; }
+        @media (max-width: 560px) { .escolha { grid-template-columns: 1fr; } }
         .section-label {
             font-family: var(--font-heading); font-size: .9rem; color: #888;
             margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .5px;
@@ -432,6 +461,17 @@
         <p style="margin:-1.2rem 0 1.6rem;color:#888;font-size:.85rem;">
             A BrooStore vende só produtos digitais: ebooks, PDFs, audiolivros, HQs, apps e jogos.
         </p>
+
+        <div class="section-label"><i class="fas fa-shapes"></i> O que você vai vender?</div>
+        <div class="escolha" role="radiogroup" aria-label="O que você vai vender">
+            <label><input type="radio" name="tipo-venda" value="ebook" checked onchange="trocarTipoVenda()">
+                <span>Livro, HQ ou PDF<small>Entra na vitrine na hora.</small></span></label>
+            <label><input type="radio" name="tipo-venda" value="app" onchange="trocarTipoVenda()">
+                <span>App<small>Passa por revisão antes de entrar.</small></span></label>
+            <label><input type="radio" name="tipo-venda" value="game" onchange="trocarTipoVenda()">
+                <span>Jogo<small>Passa por revisão antes de entrar.</small></span></label>
+        </div>
+        <div id="aviso-revisao" class="aviso-revisao" style="display:none;" role="status"></div>
 
         <!-- Upload da capa -->
         <div class="section-label"><i class="fas fa-image"></i> Capa do Produto</div>
@@ -570,7 +610,7 @@
             <!-- INÍCIO SEÇÃO DIGITAL -->
             <div id="secao-digital" style="grid-column:1/-1;display:contents;">
             <div class="section-label" style="grid-column:1/-1;"><i class="fas fa-book-open"></i> Informações da Página de Venda (opcional)</div>
-            <div class="form-group">
+            <div class="form-group" id="grupo-paginas">
                 <label>Número de páginas</label>
                 <input type="number" id="paginas" placeholder="Ex: 312" min="1">
             </div>
@@ -584,7 +624,7 @@
             </div>
 
             <hr class="divider" style="grid-column:1/-1;">
-            <div class="section-label" style="grid-column:1/-1;"><i class="fas fa-file-pdf"></i> Arquivo do Produto (PDF)</div>
+            <div class="section-label" id="label-pdf" style="grid-column:1/-1;"><i class="fas fa-file-pdf"></i> Arquivo do Produto (PDF)</div>
 
             <div class="form-group full">
                 <div class="upload-area" id="upload-pdf-area"
@@ -606,6 +646,90 @@
                     </div>
                 </div>
                 <div class="hint"><i class="fas fa-lock" style="color:var(--orange-web);"></i> O arquivo fica protegido — só quem comprar recebe o link de acesso.</div>
+            </div>
+
+            <!-- APP / JOGO -->
+            <div class="form-group full" id="secao-app" style="display:none;">
+                <div class="section-label"><i class="fas fa-gamepad"></i> Como o comprador recebe</div>
+                <div class="escolha col1" role="radiogroup" aria-label="Forma de entrega">
+                    <label><input type="radio" name="entrega" value="arquivo" checked onchange="trocarEntrega()">
+                        <span>Arquivo para baixar<small>Você envia o instalador (.zip, .apk, .exe...). Cada comprador recebe um link só dele, que vale 30 dias e 5 downloads.</small></span></label>
+                    <label><input type="radio" name="entrega" value="chave" onchange="trocarEntrega()">
+                        <span>Chave de acesso<small>A loja gera uma chave por compra e o seu app confere a chave na nossa API. Ideal para app web ou jogo online.</small></span></label>
+                </div>
+
+                <label style="display:block;margin-bottom:.5rem;">Plataformas *</label>
+                <div class="plataformas" id="plataformas">
+                    <label><input type="checkbox" value="web"> Navegador</label>
+                    <label><input type="checkbox" value="android"> Android</label>
+                    <label><input type="checkbox" value="windows"> Windows</label>
+                    <label><input type="checkbox" value="mac"> Mac</label>
+                    <label><input type="checkbox" value="linux"> Linux</label>
+                </div>
+                <div class="hint">iPhone só funciona como app de navegador (a Apple não deixa instalar fora da App Store).</div>
+
+                <!-- arquivo -->
+                <div class="sub-grupo ativo" id="grp-arquivo" style="margin-top:1.2rem;">
+                    <div class="upload-area" id="upload-app-area" style="min-height:120px;">
+                        <input type="file" id="input-app" accept=".zip,.7z,.apk,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm" onchange="onAppSelect(event)">
+                        <div id="upload-app-placeholder">
+                            <i class="fas fa-file-archive" style="font-size:2rem;color:var(--orange-web);"></i>
+                            <p>Arraste o instalador aqui ou <strong>clique para selecionar</strong></p>
+                            <p style="font-size:.78rem;color:#555;">.zip, .apk, .exe, .msi, .dmg, .AppImage — máx. 200 MB</p>
+                        </div>
+                        <div id="app-selecionado" style="display:none;text-align:center;">
+                            <i class="fas fa-file-archive" style="font-size:2rem;color:var(--orange-web);"></i>
+                            <p id="app-nome" style="color:var(--orange-web);margin-top:.5rem;font-weight:bold;word-break:break-all;"></p>
+                            <p id="app-tamanho" style="color:#888;font-size:.8rem;"></p>
+                        </div>
+                        <div class="upload-progress" id="upload-app-progress"><div class="upload-progress-bar" id="upload-app-bar" style="width:0%"></div></div>
+                    </div>
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label for="versao">Versão</label>
+                        <input type="text" id="versao" maxlength="30" placeholder="Ex: 1.0.0">
+                    </div>
+                    <div class="hint">Trocar o arquivo manda o produto para revisão de novo. Enquanto isso, a versão aprovada continua à venda.</div>
+                </div>
+
+                <!-- chave -->
+                <div class="sub-grupo" id="grp-chave" style="margin-top:1.2rem;">
+                    <div class="form-group">
+                        <label for="link-app">Endereço do app ou da página de download *</label>
+                        <input type="url" id="link-app" inputmode="url" placeholder="https://meuapp.com">
+                    </div>
+                    <div class="form-grid" style="margin-top:1rem;">
+                        <div class="form-group">
+                            <label for="chave-dias">Validade da chave</label>
+                            <select id="chave-dias">
+                                <option value="">Vitalícia</option>
+                                <option value="30">30 dias</option>
+                                <option value="90">90 dias</option>
+                                <option value="365">1 ano</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="chave-aparelhos">Aparelhos por chave</label>
+                            <input type="number" id="chave-aparelhos" min="1" max="5" step="1" value="1" inputmode="numeric">
+                        </div>
+                        <div class="form-group">
+                            <label for="chave-prefixo">Começo da chave</label>
+                            <input type="text" id="chave-prefixo" maxlength="8" value="BROO" style="text-transform:uppercase;" autocapitalize="characters">
+                        </div>
+                    </div>
+                    <div class="hint">Seu app confere a chave em <code>POST /api/validar_chave</code>. Veja o código pronto (JavaScript e Unity) em <a href="https://broostore.com.br/dev" target="_blank" rel="noopener" style="color:var(--orange-web);">broostore.com.br/dev</a>.</div>
+                </div>
+
+
+                <div class="form-group" style="margin-top:1.2rem;">
+                    <label for="requisitos">Requisitos <span class="char-counter" id="cnt-req">0/400</span></label>
+                    <textarea id="requisitos" maxlength="400" style="min-height:70px;" oninput="contarChars('requisitos','cnt-req',400)"
+                              placeholder="Ex: Android 9 ou mais novo, 200 MB livres."></textarea>
+                </div>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label for="suporte-email">E-mail de suporte *</label>
+                    <input type="email" id="suporte-email" autocomplete="email" inputmode="email" placeholder="suporte@meuapp.com">
+                    <div class="hint">Aparece para quem comprou. Dúvida sobre o app é com você; pagamento e reembolso são com a loja.</div>
+                </div>
             </div>
         </div>
 
@@ -822,6 +946,100 @@
     let usuarioAtual    = null;
     let arquivoCapa     = null;
     let arquivoPdf      = null;
+    let arquivoApp      = null;   // instalador do app/jogo (File)
+    let shaApp          = null;   // SHA-256 calculado no navegador
+    const MAX_APP_BYTES = 200 * 1024 * 1024;
+
+    function tipoVenda() { return document.querySelector('input[name="tipo-venda"]:checked')?.value || 'ebook'; }
+    function entregaAtual() { return document.querySelector('input[name="entrega"]:checked')?.value || 'arquivo'; }
+    function ehApp() { return tipoVenda() !== 'ebook'; }
+
+    function trocarTipoVenda() {
+        const app = ehApp();
+        document.getElementById('secao-app').style.display = app ? 'block' : 'none';
+        const pdfArea = document.getElementById('upload-pdf-area');
+        if (pdfArea) pdfArea.closest('.form-group').style.display = app ? 'none' : 'block';
+        document.getElementById('label-pdf').style.display = app ? 'none' : '';
+        document.getElementById('grupo-paginas').style.display = app ? 'none' : '';
+        const lbl = document.getElementById('btn-label');
+        if (lbl && !lbl.dataset.original) lbl.dataset.original = lbl.textContent;
+        if (lbl) lbl.textContent = app ? 'Enviar para revisão' : lbl.dataset.original;
+        trocarEntrega();
+    }
+
+    function trocarEntrega() {
+        const e = entregaAtual();
+        for (const k of ['arquivo', 'chave'])
+            document.getElementById('grp-' + k).classList.toggle('ativo', k === e);
+    }
+
+    function plataformasMarcadas() {
+        return [...document.querySelectorAll('#plataformas input:checked')].map(i => i.value);
+    }
+
+    function formatarBytes(n) {
+        if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+        return Math.max(1, Math.round(n / 1024)) + ' KB';
+    }
+
+    async function sha256Arquivo(file) {
+        const buf = await file.arrayBuffer();
+        const hash = await crypto.subtle.digest('SHA-256', buf);
+        return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function onAppSelect(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > MAX_APP_BYTES) { e.target.value = ''; return mostrarMsg('O arquivo passa de 200 MB. Envie um menor ou use "Chave de acesso" com o seu próprio link.', 'error'); }
+        arquivoApp = f;
+        shaApp = null;
+        document.getElementById('upload-app-placeholder').style.display = 'none';
+        document.getElementById('app-selecionado').style.display = 'block';
+        document.getElementById('app-nome').textContent = f.name;
+        document.getElementById('app-tamanho').textContent = formatarBytes(f.size) + ' · conferindo o arquivo...';
+        try {
+            shaApp = await sha256Arquivo(f);
+            document.getElementById('app-tamanho').textContent = formatarBytes(f.size) + ' · pronto para enviar';
+        } catch (err) {
+            document.getElementById('app-tamanho').textContent = formatarBytes(f.size);
+        }
+    }
+
+    function nomeSeguro(nome) {
+        return nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-80) || 'arquivo';
+    }
+
+    async function uploadApp() {
+        if (!arquivoApp) return null;
+        const path = `${usuarioAtual.id}/${Date.now()}-${nomeSeguro(arquivoApp.name)}`;
+        document.getElementById('upload-app-progress').style.display = 'block';
+        document.getElementById('upload-app-bar').style.width = '30%';
+        const { error } = await sb.storage.from('apps-arquivos').upload(path, arquivoApp,
+            { contentType: arquivoApp.type || 'application/octet-stream', upsert: false });
+        document.getElementById('upload-app-bar').style.width = '100%';
+        if (error) {
+            const grande = /size|large|exceed/i.test(error.message || '');
+            mostrarMsg(grande ? 'O arquivo é maior do que o limite de envio da loja. Fale com a gente.' : 'Erro ao enviar o arquivo: ' + error.message, 'error');
+            return '';
+        }
+        if (!shaApp) { try { shaApp = await sha256Arquivo(arquivoApp); } catch (_) {} }
+        return path;
+    }
+
+    function mostrarRevisao(p) {
+        const box = document.getElementById('aviso-revisao');
+        if (!p || (p.entrega || 'pdf') === 'pdf') { box.style.display = 'none'; return; }
+        const textos = {
+            rascunho: 'Rascunho: ainda não foi enviado para revisão.',
+            em_revisao: p.liberado ? 'Versão nova em revisão. A versão aprovada continua à venda.' : 'Em revisão. Avisamos por e-mail quando entrar na vitrine (até 2 dias úteis).',
+            aprovado: 'Aprovado e à venda.',
+            reprovado: 'Precisa de ajuste: ' + (p.revisao_nota || 'veja o e-mail da revisão.'),
+        };
+        box.className = 'aviso-revisao ' + (p.revisao_status || '');
+        box.textContent = textos[p.revisao_status] || '';
+        box.style.display = box.textContent ? 'block' : 'none';
+    }
     let imageUrlFinal   = '';
     let produtoOriginal = null;
     let precoLocked     = false;
@@ -907,6 +1125,31 @@
         document.getElementById('paginas').value     = p.paginas    || '';
         document.getElementById('intro').value       = p.intro      || '';
         document.getElementById('sobre-autor').value = p.sobre_autor || '';
+
+        // App / jogo
+        const tv = (p.tipo === 'app' || p.tipo === 'game') && (p.entrega || 'pdf') !== 'pdf' ? p.tipo : 'ebook';
+        document.querySelector(`input[name="tipo-venda"][value="${tv}"]`).checked = true;
+        if (tv !== 'ebook') {
+            const ent = document.querySelector(`input[name="entrega"][value="${p.entrega}"]`);
+            if (ent) ent.checked = true;
+            for (const c of document.querySelectorAll('#plataformas input')) c.checked = (p.plataformas || []).includes(c.value);
+            document.getElementById('versao').value          = p.versao || '';
+            document.getElementById('link-app').value        = p.entrega === 'chave' ? (p.link || '') : '';
+            document.getElementById('chave-dias').value      = p.chave_dias ? String(p.chave_dias) : '';
+            document.getElementById('chave-aparelhos').value = String(p.chave_aparelhos || 1);
+            document.getElementById('chave-prefixo').value   = p.chave_prefixo || 'BROO';
+            document.getElementById('requisitos').value      = p.requisitos || '';
+            document.getElementById('suporte-email').value   = p.suporte_email || '';
+            if (p.arquivo_nome) {
+                document.getElementById('upload-app-placeholder').style.display = 'none';
+                document.getElementById('app-selecionado').style.display = 'block';
+                document.getElementById('app-nome').textContent = p.arquivo_nome;
+                document.getElementById('app-tamanho').textContent = (p.arquivo_bytes ? formatarBytes(p.arquivo_bytes) + ' · ' : '') + 'selecione outro para trocar';
+            }
+            contarChars('requisitos','cnt-req',400);
+        }
+        trocarTipoVenda();
+        mostrarRevisao(p);
 
         // Classificação
         const cl = p.classificacao || 'L';
@@ -1031,7 +1274,17 @@
         if (!preco || preco <= 0) return mostrarMsg('Informe um preço válido.','error');
         if (!categoria) return mostrarMsg('Selecione uma categoria.','error');
         if (!classifEl) return mostrarMsg('Selecione a classificação indicativa da obra.','error');
-        if (!modoEdicao && tipoAtual === 'digital' && !arquivoPdf) return mostrarMsg('Selecione o arquivo PDF do produto.','error');
+        const app = ehApp();
+        const entrega = app ? entregaAtual() : 'pdf';
+        if (!app && !modoEdicao && tipoAtual === 'digital' && !arquivoPdf) return mostrarMsg('Selecione o arquivo PDF do produto.','error');
+        if (app) {
+            if (!plataformasMarcadas().length) return mostrarMsg('Marque pelo menos uma plataforma.','error');
+            const sup = document.getElementById('suporte-email').value.trim();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sup)) return mostrarMsg('Informe um e-mail de suporte válido.','error');
+            if (entrega === 'arquivo' && !arquivoApp && !produtoOriginal?.arquivo_path) return mostrarMsg('Envie o arquivo do app ou jogo.','error');
+            if (entrega === 'chave' && !/^https:\/\//.test(document.getElementById('link-app').value.trim())) return mostrarMsg('Informe o endereço do app (começando com https://).','error');
+            if (entrega === 'chave' && !/^[A-Z0-9]{2,8}$/.test(document.getElementById('chave-prefixo').value.trim().toUpperCase())) return mostrarMsg('O começo da chave deve ter de 2 a 8 letras ou números.','error');
+        }
         if (tipoAtual === 'fisico' && (!document.getElementById('frete').value || !document.getElementById('estoque').value)) return mostrarMsg('Informe o frete e o estoque para produto físico.','error');
 
         btn.disabled = true;
@@ -1054,6 +1307,17 @@
             return;
         }
 
+        let caminhoApp = null;
+        if (app && entrega === 'arquivo' && arquivoApp) {
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando o arquivo (pode demorar)...';
+            caminhoApp = await uploadApp();
+            if (!caminhoApp) {
+                btn.disabled = false;
+                btn.innerHTML = modoEdicao ? '<i class="fas fa-save"></i> Salvar Alterações' : '<i class="fas fa-rocket"></i> Publicar Produto';
+                return;
+            }
+        }
+
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
 
         // Campos físico
@@ -1072,7 +1336,8 @@
             image_url:      novaImageUrl || null,
             descricao:      descricao    || null,
             classificacao:  classifEl.value,
-            tipo:           tipoAtual,
+            tipo:           app ? tipoVenda() : tipoAtual,
+            entrega:        entrega,
             // Digital
             paginas:        tipoAtual === 'digital' && paginas ? parseInt(paginas) : null,
             intro:          tipoAtual === 'digital' ? intro        || null : null,
@@ -1089,8 +1354,27 @@
         // Só inclui preço se não estiver bloqueado
         if (!precoLocked) payload.price = preco;
         if (linkPdf !== null) payload.link_pdf = linkPdf;
+        if (app) {
+            payload.plataformas   = plataformasMarcadas();
+            payload.requisitos    = document.getElementById('requisitos').value.trim() || null;
+            payload.suporte_email = document.getElementById('suporte-email').value.trim();
+            payload.revisao_status = 'em_revisao';   // o banco decide o resto (gatilho da revisão)
+            payload.paginas = null;
+            if (entrega === 'arquivo') {
+                payload.versao = document.getElementById('versao').value.trim() || null;
+                if (caminhoApp) Object.assign(payload, { arquivo_path: caminhoApp, arquivo_nome: arquivoApp.name,
+                                                         arquivo_bytes: arquivoApp.size, arquivo_sha256: shaApp });
+            } else if (entrega === 'chave') {
+                const dias = document.getElementById('chave-dias').value;
+                const ap = Math.min(5, Math.max(1, parseInt(document.getElementById('chave-aparelhos').value || '1', 10) || 1));
+                Object.assign(payload, { link: document.getElementById('link-app').value.trim(),
+                    chave_dias: dias ? parseInt(dias, 10) : null, chave_aparelhos: ap,
+                    chave_prefixo: document.getElementById('chave-prefixo').value.trim().toUpperCase() });
+            }
+        }
 
         let dbError;
+        let novoId = null;
         if (modoEdicao) {
             const { error, data } = await sb.from('products')
                 .update({ ...payload, author_id: usuarioAtual.id })
@@ -1100,9 +1384,10 @@
                 dbError = { message: 'Nenhuma linha atualizada. Verifique as permissões (RLS).' };
             }
         } else {
-            const { error } = await sb.from('products')
-                .insert({ ...payload, author_id: usuarioAtual.id });
+            const { error, data } = await sb.from('products')
+                .insert({ ...payload, author_id: usuarioAtual.id }).select('id').single();
             dbError = error;
+            if (data?.id) novoId = data.id;
         }
 
         if (dbError) {
@@ -1133,6 +1418,12 @@
             });
         } catch(e) { console.warn('[sync-produto]', e); }
 
+        if (app) {
+            mostrarMsg('Enviado para revisão! Avisamos por e-mail quando entrar na vitrine (até 2 dias úteis).', 'success');
+            btn.innerHTML = '<i class="fas fa-check"></i> Enviado para revisão';
+            setTimeout(() => window.location.href = '/static/autor-login.html', 3500);
+            return;
+        }
         mostrarMsg(modoEdicao ? 'Produto atualizado com sucesso!' : 'Produto publicado com sucesso!', 'success');
         btn.innerHTML = '<i class="fas fa-check"></i> ' + (modoEdicao ? 'Salvo!' : 'Publicado!');
         setTimeout(() => window.location.href = '/static/autor-login.html', 2000);

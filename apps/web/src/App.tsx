@@ -5,6 +5,8 @@ import Afiliados from '@/pages/Afiliados';
 import AfiliadosNovaSenha from '@/pages/AfiliadosNovaSenha';
 import Autores from '@/pages/Autores';
 import ComoFunciona from '@/pages/ComoFunciona';
+import Dev from '@/pages/Dev';
+import Reenviar from '@/pages/Reenviar';
 import Comprar from '@/pages/Comprar';
 import Contato from '@/pages/Contato';
 import Home from '@/pages/Home';
@@ -29,6 +31,8 @@ export default function App() {
           <Route path="/contato" component={Contato} />
           <Route path="/autores" component={Autores} />
           <Route path="/como-funciona" component={ComoFunciona} />
+          <Route path="/dev" component={Dev} />
+          <Route path="/reenviar" component={Reenviar} />
           <Route path="/afiliados/nova-senha" component={AfiliadosNovaSenha} />
           <Route path="/afiliados" component={Afiliados} />
           <Route path="/termos" component={Termos} />

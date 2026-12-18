@@ -102,6 +102,9 @@ def create_cobranca():
 
         if not produto:
             return jsonify({"status": "error", "message": "Produto não encontrado."}), 404
+        info_entrega = getattr(produto, "entrega_info", None) or {}
+        if info_entrega.get("a_venda") is False:
+            return jsonify({"status": "error", "message": info_entrega.get("motivo") or "Produto indisponível."}), 409
 
         valor_original = produto.preco
         cupom_obj, valor_final = cupons_service.aplicar_cupom_checkout(
@@ -238,6 +241,9 @@ def create_cobranca_cartao():
 
         if not produto:
             return jsonify({"status": "error", "message": "Produto não encontrado."}), 404
+        info_entrega = getattr(produto, "entrega_info", None) or {}
+        if info_entrega.get("a_venda") is False:
+            return jsonify({"status": "error", "message": info_entrega.get("motivo") or "Produto indisponível."}), 409
 
         valor_original = produto.preco
         cupom_obj, valor_final = cupons_service.aplicar_cupom_checkout(

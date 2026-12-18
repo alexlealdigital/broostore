@@ -2,6 +2,7 @@ import { ChevronRight, CreditCard, Lock, ShoppingCart } from 'lucide-react';
 import { Link, useParams } from 'wouter';
 import { ComissaoProdutoBox } from '@/components/afiliados/ComissaoProdutoBox';
 import { AgeGate } from '@/components/product/AgeGate';
+import { ComoVoceRecebe } from '@/components/product/ComoVoceRecebe';
 import { ClassificacaoBadge, TipoBadge } from '@/components/product/Badges';
 import { PriceBlock } from '@/components/product/PriceBlock';
 import { ProductDetailsList } from '@/components/product/ProductDetailsList';
@@ -117,11 +118,16 @@ function ProductView({ product }: { product: Product }) {
             </p>
           </div>
 
+          <ComoVoceRecebe product={product} />
+
           <ComissaoProdutoBox produtoId={product.id} />
 
-          <div className="mt-5">
-            <TypeInfo tipo={product.tipo} />
-          </div>
+          {/* App/jogo de criador: o "Como você recebe" já explica a entrega certa. */}
+          {product.entrega === 'pdf' && (
+            <div className="mt-5">
+              <TypeInfo tipo={product.tipo} />
+            </div>
+          )}
 
           {product.descricao && (
             <section aria-labelledby="descricao" className="mt-8">

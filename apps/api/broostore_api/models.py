@@ -138,6 +138,9 @@ class Produto(db.Model):
     preco = db.Column(db.Float, nullable=False)
     link_download = db.Column(db.String(500), nullable=False)
     tipo = db.Column(db.String(50), default="ebook", nullable=False)
+    # --- apps e jogos de criadores (migração 08; copiados de products no checkout) ---
+    entrega = db.Column(db.String(20), nullable=True)        # pdf | arquivo | chave (None = como antes)
+    arquivo_path = db.Column(db.String(500), nullable=True)  # arquivo APROVADO no bucket apps-arquivos
 
 
 class ChaveLicenca(db.Model):
@@ -214,3 +217,20 @@ class Licenca(db.Model):
     ultimo_aviso = db.Column(db.String(20), nullable=True)  # '7d' | '2d' | 'expirado' | None
     # De qual app é esta licença (uma pessoa pode ter uma licença por app). Migração 003.
     app_slug = db.Column("app", db.String(50), nullable=False, default="broostock", server_default="broostock")
+
+
+class Download(db.Model):
+    """Link pessoal de download de uma compra (arquivo de app/jogo ou PDF).
+
+    O token só existe no e-mail do comprador; aqui fica o hash SHA-256 dele."""
+    __tablename__ = "downloads"
+    id = db.Column(db.Integer, primary_key=True)
+    cobranca_id = db.Column(db.Integer, nullable=False, unique=True)
+    produto_id = db.Column(db.Integer, nullable=False, index=True)
+    token_hash = db.Column(db.String(64), nullable=False, unique=True)
+    expira_em = db.Column(db.DateTime, nullable=False)
+    usos = db.Column(db.Integer, default=0, nullable=False)
+    max_usos = db.Column(db.Integer, default=5, nullable=False)
+    revogado = db.Column(db.Boolean, default=False, server_default=db.false(), nullable=False)
+    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    ultimo_uso_em = db.Column(db.DateTime, nullable=True)

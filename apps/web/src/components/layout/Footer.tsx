@@ -80,6 +80,16 @@ export function Footer() {
                   Fale conosco
                 </Link>
               </li>
+              <li>
+                <Link href="/reenviar" className={link}>
+                  Reenviar minha compra
+                </Link>
+              </li>
+              <li>
+                <Link href="/dev" className={link}>
+                  Para desenvolvedores
+                </Link>
+              </li>
             </ul>
           </nav>
 

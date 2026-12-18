@@ -6,6 +6,7 @@ import { discountPercent } from '@/lib/format';
 import { RatingSummaryInline } from '@/components/ui/Stars';
 import type { Product, RatingSummary } from '@/types';
 import { ClassificacaoBadge, TipoBadge } from './Badges';
+import { PlataformasBadges } from './ComoVoceRecebe';
 import { PriceBlock } from './PriceBlock';
 import { ProductImage } from './ProductImage';
 
@@ -50,6 +51,8 @@ export function ProductCard({ product, rating }: { product: Product; rating?: Ra
         <p className="truncate text-xs text-ink-muted">{product.author ? `Por ${product.author}` : 'Autor não informado'}</p>
 
         <RatingSummaryInline average={rating?.average ?? 0} count={rating?.count ?? 0} />
+
+        {product.entrega !== 'pdf' && <PlataformasBadges plataformas={product.plataformas} />}
 
         <div className="mt-auto pt-2">
           <PriceBlock price={product.price} originalPrice={product.originalPrice} showBadge={false} />
