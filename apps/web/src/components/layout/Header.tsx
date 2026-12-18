@@ -4,6 +4,7 @@ import { Link, useLocation } from 'wouter';
 import { Container } from '@/components/ui/Container';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
+import { EntrarMenu } from './EntrarMenu';
 import { HeaderSearch } from './HeaderSearch';
 
 const NAV = [
@@ -49,6 +50,8 @@ export function Header() {
               </Link>
             ))}
           </nav>
+
+          <EntrarMenu />
 
           <button
             type="button"
