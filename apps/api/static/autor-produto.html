@@ -133,6 +133,15 @@
             margin-top: .4rem;
         }
 
+        /* Comissão para afiliados */
+        .afl-conta {
+            margin-top: .6rem; padding: .7rem .9rem; border-radius: 8px;
+            background: rgba(255,255,255,.04); border: 1px solid var(--border-grey);
+            font-size: .85rem; color: #bbb; line-height: 1.6;
+        }
+        .afl-conta strong { color: var(--white); }
+        .afl-ajuda { font-size: .78rem; color: #888; margin-top: .4rem; }
+
         /* Classificação indicativa */
         .classif-grid {
             display: flex; flex-wrap: wrap; gap: .6rem;
@@ -473,6 +482,19 @@
                 </select>
             </div>
 
+            <!-- Comissão para afiliados -->
+            <div class="form-group full" id="grupo-afiliados">
+                <label for="afiliado-pct"><i class="fas fa-handshake" style="margin-right:.3rem;"></i> Comissão para afiliados</label>
+                <select id="afiliado-pct" onchange="atualizarContaAfiliado()">
+                    <option value="0">Não participar (0%)</option>
+                    <option value="10">10% por venda indicada</option>
+                    <option value="20">20% por venda indicada</option>
+                    <option value="30">30% por venda indicada</option>
+                </select>
+                <div class="afl-conta" id="afl-conta" aria-live="polite"></div>
+                <p class="afl-ajuda">Afiliados divulgam seu produto com um link próprio. Você só paga comissão quando a venda vem de uma indicação; nas outras vendas, recebe o valor cheio (menos a taxa da loja). Pode mudar quando quiser; vale para as próximas vendas.</p>
+            </div>
+
             <!-- Classificação Indicativa -->
             <div class="form-group full">
                 <label><i class="fas fa-shield-alt" style="margin-right:.3rem;"></i> Classificação Indicativa *</label>
@@ -678,8 +700,10 @@
             <p>É expressamente vedada a publicação de conteúdo que: contenha discurso de ódio, preconceito ou incitação à violência; viole direitos autorais ou propriedade intelectual de terceiros; promova atividades ilegais; seja de natureza sexual explícita envolvendo menores; induza o consumidor ao erro ou contenha informações falsas.</p>
             <p>A BrooStore se reserva o direito de <strong>remover qualquer produto</strong> que viole estas diretrizes, sem aviso prévio.</p>
 
-            <h3>5. Taxa da Plataforma</h3>
-            <p>A BrooStore retém <strong>25% (vinte e cinco por cento)</strong> sobre o valor bruto de cada venda. O autor recebe <strong>75%</strong> do valor bruto de cada venda realizada.</p>
+            <h3>5. Taxa da Plataforma e Afiliados</h3>
+            <p>A BrooStore retém <strong>15% (quinze por cento)</strong> sobre o valor pago em cada venda. O autor recebe os <strong>85%</strong> restantes.</p>
+            <p>O autor pode, se quiser, oferecer uma <strong>comissão a afiliados</strong> (0%, 10%, 20% ou 30%), escolhida em cada produto. A comissão só é descontada nas vendas feitas pelo link de um afiliado e é calculada sobre o valor que sobra após a taxa da plataforma. Exemplo: produto de R$ 10,00 com 20% para afiliados — plataforma R$ 1,50, afiliado R$ 1,70, autor R$ 6,80. Em vendas reembolsadas, a comissão é cancelada.</p>
+            <p>Vendas realizadas antes de 17/12/2026 seguem a taxa de 25% vigente na época.</p>
 
             <h3>6. Política de Preços e Cupons de Desconto</h3>
             <p>O autor define livremente o preço de seu produto no momento da publicação. <strong>Após a realização da primeira venda, o preço do produto fica fixo e não poderá ser alterado.</strong> Esta política garante transparência e confiança ao consumidor que já adquiriu o produto pelo preço original.</p>
@@ -694,7 +718,7 @@
             <h3>9. Alterações nos Termos</h3>
             <p>A BrooStore pode atualizar estes termos a qualquer momento. O autor será notificado por e-mail e deverá aceitar novamente para continuar publicando produtos.</p>
 
-            <p style="margin-top:1rem; color:#888; font-size:.8rem;">Última atualização: Maio de 2026.</p>
+            <p style="margin-top:1rem; color:#888; font-size:.8rem;">Última atualização: Dezembro de 2026.</p>
         </div>
         <div class="modal-footer">
             <div class="radio-group">
@@ -745,6 +769,7 @@
     }
 
     const TERMOS_KEY = 'broo_termos_aceitos';
+    const TERMOS_VERSAO = '2026-12'; // mudou a taxa (15%) e entrou a comissão de afiliados: pede o aceite de novo
 
     function onRadioTermos(radio) {
         const btn = document.getElementById('btn-aceitar-termos');
@@ -753,13 +778,13 @@
     }
 
     function confirmarTermos() {
-        localStorage.setItem(TERMOS_KEY, '1');
+        localStorage.setItem(TERMOS_KEY, TERMOS_VERSAO);
         document.getElementById('modal-termos').style.display = 'none';
         salvarProduto();
     }
 
     function verificarTermosAntesDeSalvar() {
-        if (!modoEdicao && localStorage.getItem(TERMOS_KEY) !== '1') {
+        if (!modoEdicao && localStorage.getItem(TERMOS_KEY) !== TERMOS_VERSAO) {
             document.querySelectorAll('input[name="termos"]').forEach(r => r.checked = false);
             document.getElementById('btn-aceitar-termos').disabled = true;
             document.getElementById('btn-aceitar-termos').textContent = 'Continuar para Publicação';
@@ -800,12 +825,31 @@
             await carregarProdutoParaEdicao();
         } else {
             // Novo produto: abre termos se necessário
-            if (localStorage.getItem(TERMOS_KEY) !== '1') {
+            if (localStorage.getItem(TERMOS_KEY) !== TERMOS_VERSAO) {
                 document.querySelectorAll('input[name="termos"]').forEach(r => r.checked = false);
                 document.getElementById('btn-aceitar-termos').disabled = true;
                 document.getElementById('modal-termos').style.display = 'flex';
             }
         }
+    });
+
+    // ── Comissão para afiliados: mostra a divisão de uma venda ──
+    const TAXA_LOJA = 15; // % (afiliados_config.taxa_loja)
+    function brl(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function atualizarContaAfiliado() {
+        const preco = parseFloat(document.getElementById('preco').value) || 0;
+        const pct   = parseInt(document.getElementById('afiliado-pct').value, 10) || 0;
+        const el    = document.getElementById('afl-conta');
+        if (preco <= 0) { el.innerHTML = 'Informe o preço para ver quanto você recebe.'; return; }
+        const taxa  = Math.round(preco * TAXA_LOJA) / 100;
+        const resto = preco - taxa;
+        const afl   = Math.round(resto * pct) / 100;
+        el.innerHTML = `Venda direta de ${brl(preco)}: loja ${brl(taxa)} (${TAXA_LOJA}%) · <strong>você ${brl(resto)}</strong>`
+            + (pct > 0 ? `<br>Venda por indicação: loja ${brl(taxa)} · afiliado ${brl(afl)} (${pct}% de ${brl(resto)}) · <strong>você ${brl(resto - afl)}</strong>` : '');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('preco').addEventListener('input', atualizarContaAfiliado);
+        atualizarContaAfiliado();
     });
 
     async function carregarProdutoParaEdicao() {
@@ -829,6 +873,7 @@
         document.getElementById('titulo').value      = p.title      || '';
         document.getElementById('descricao').value   = p.descricao  || '';
         document.getElementById('preco').value       = p.price      || '';
+        document.getElementById('afiliado-pct').value = String(Math.round(Number(p.afiliado_pct || 0)));
         document.getElementById('categoria').value   = p.category   || '';
         document.getElementById('autor').value       = p.author     || '';
         document.getElementById('paginas').value     = p.paginas    || '';
@@ -846,6 +891,7 @@
             mostrarMsg('Este produto foi cadastrado como físico. A BrooStore agora vende só produtos digitais: ele está fora da loja. Para voltar a vender, salve como digital com o arquivo do produto.', 'error');
         }
 
+        atualizarContaAfiliado();
         contarChars('titulo','cnt-titulo',80);
         contarChars('descricao','cnt-descricao',160);
         contarChars('intro','cnt-intro',1200);
@@ -992,6 +1038,7 @@
 
         const payload = {
             title:          titulo,
+            afiliado_pct:   parseInt(document.getElementById('afiliado-pct').value, 10) || 0,
             author:         autor        || null,
             category:       categoria,
             image_url:      novaImageUrl || null,

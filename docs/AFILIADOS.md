@@ -1,7 +1,22 @@
 # Programa de afiliados da BrooStore
 
-Regras (mudam em `afiliados_config`, sem deploy): **30%** nos digitais, **20%** no Vire Jogo,
-comissão retida **7 dias** (garantia), saque a partir de **R$ 50**, Pix manual **1x por semana**.
+Regras (mudam em `afiliados_config`, sem deploy): comissão retida **7 dias** (garantia), saque a partir de
+**R$ 50**, Pix manual **1x por semana**.
+
+## Quem paga a comissão (desde 17/12/2026, migração `07_taxa_loja_afiliados.sql`)
+
+Modelo Hotmart: **a loja tira a taxa dela, o afiliado recebe uma parte do que sobra, o resto é do dono.**
+
+| Produto | Taxa da loja | Comissão do afiliado |
+|---|---|---|
+| Da loja (contas em `afiliados_config.autores_loja`, produtos sem autor, Vire Jogo e apps) | 0% | 30% (`pct_padrao`); Vire Jogo 20% (`pct_virejogo`) |
+| De criador parceiro | 15% (`taxa_loja`) | o que o criador escolheu no produto (`products.afiliado_pct`: 0, 10, 20 ou 30; padrão 0) |
+
+- Exemplo, livro de R$ 10 de criador com 20%: loja R$ 1,50 · afiliado R$ 1,70 (20% de R$ 8,50) · criador R$ 6,80.
+- `afiliados_regras` (percentual por produto) continua mandando em tudo — ex.: lotes do Vire Jogo a 0%.
+- Vendas de criadores **antes** de `taxa_nova_desde` usam `taxa_antiga` (25%, a dos termos da época).
+- O painel do autor lê o repasse de `autor_repasse()` (preço − taxa − comissões não canceladas).
+- Reverter: `07b_taxa_loja_reverter.sql` (mantém as colunas, volta as funções do 05).
 
 ## Como funciona
 

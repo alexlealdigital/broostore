@@ -841,6 +841,20 @@
  
     /* ── Utilitários ── */
     const fmt = val => 'R$ ' + parseFloat(val || 0).toFixed(2).replace('.', ',');
+
+    // Repasse calculado no banco (autor_repasse): preço − taxa da loja − comissões de afiliados.
+    // Vendas antes de 17/12/2026 usam a taxa antiga (25%). Se a função falhar, cai no cálculo local.
+    const TAXA_LOJA = 0.15;
+    let repasseCache = null;
+    async function obterRepasse() {
+        if (repasseCache) return repasseCache;
+        try {
+            const { data, error } = await sb.rpc('autor_repasse');
+            if (error || !data) return null;
+            repasseCache = data;
+            return data;
+        } catch (e) { return null; }
+    }
     function fmtData(iso) {
         const d = new Date(iso);
         return d.toLocaleDateString('pt-BR') + ' ' +
@@ -857,7 +871,7 @@
     /* ── Produtos ── */
     async function carregarProdutos() {
         const { data: produtos, error } = await sb
-            .from('products').select('id, title, price, category, active')
+            .from('products').select('id, title, price, category, active, afiliado_pct')
             .eq('author_id', usuarioAtual.id)
             .order('id', { ascending: false });
  
@@ -871,7 +885,9 @@
  
         const ativos = produtos.filter(p => p.active !== false).length;
         document.getElementById('stat-produtos').textContent = ativos;
-        const TAXA = 0.25;
+        const repasse = await obterRepasse();
+        const porProduto = {};
+        (repasse?.produtos || []).forEach(r => { porProduto[r.id] = r; });
         let html = '';
  
         for (const p of produtos) {
@@ -882,6 +898,12 @@
  
             const qv    = vendas?.length || 0;
             const bruto = vendas?.reduce((a, v) => a + parseFloat(v.amount||0), 0) || 0;
+            const rp    = porProduto[p.id];
+            const liquidoTotal = rp ? rp.liquido : bruto * (1 - TAXA_LOJA);
+            const pctAfl = Math.round(Number(p.afiliado_pct || 0));
+            const notaAfl = pctAfl > 0 ? ` · afiliados ${pctAfl}%` : '';
+            const notaComissao = rp && Number(rp.comissao_afiliados) > 0
+                ? `<br><small style="color:#555;font-size:.75rem;">afiliados: −${fmt(rp.comissao_afiliados)}</small>` : '';
             const badgeAtivo = ativo
                 ? `<span class="badge badge-green">ativo</span>`
                 : `<span class="badge badge-grey">inativo</span>`;
@@ -892,9 +914,9 @@
             html += `
                 <tr style="${ativo ? '' : 'opacity:.55;'}">
                     <td><strong>${p.title}</strong><br><small style="color:#666;">${p.category||''}</small></td>
-                    <td>${fmt(p.price*(1-TAXA))}<br><small style="color:#555;font-size:.75rem;">bruto: ${fmt(p.price)} — taxa 25%</small></td>
+                    <td>${fmt(p.price*(1-TAXA_LOJA))}<br><small style="color:#555;font-size:.75rem;">bruto: ${fmt(p.price)} — taxa 15%${notaAfl}</small></td>
                     <td>${qv}</td>
-                    <td>${fmt(bruto*(1-TAXA))}</td>
+                    <td>${fmt(liquidoTotal)}${notaComissao}</td>
                     <td>${badgeAtivo}</td>
                     <td style="white-space:nowrap;">
                         <button class="btn-acao btn-editar" onclick="editarProduto(${p.id})" title="Editar"><i class="fas fa-pencil-alt"></i></button>
@@ -1019,8 +1041,8 @@
  
         const aprovadas = vendas.filter(v => ['approved','paid'].includes(v.status));
         const bruto = aprovadas.reduce((a, v) => a + parseFloat(v.amount||0), 0);
-        const TAXA  = 0.25;
-        const liq   = bruto * (1 - TAXA);
+        const repasse = await obterRepasse();
+        const liq   = repasse ? Number(repasse.total?.liquido || 0) : bruto * (1 - 0.25);
  
         const { data: sols } = await sb
             .from('payment_requests').select('valor, status')
