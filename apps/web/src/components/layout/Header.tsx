@@ -9,6 +9,7 @@ import { HeaderSearch } from './HeaderSearch';
 
 const NAV = [
   { href: '/loja', label: 'Loja' },
+  { href: '/como-funciona', label: 'Como funciona' },
   { href: '/autores', label: 'Para autores' },
   { href: '/sobre', label: 'Sobre' },
   { href: '/contato', label: 'Contato' },

@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, PlayCircle } from 'lucide-react';
 import { Link } from 'wouter';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -63,6 +63,13 @@ export function HeroBroo({ destaques }: { destaques: Product[] }) {
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </ButtonLink>
           </div>
+          <Link
+            href="/como-funciona"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg py-1 text-sm font-semibold text-broo-creme hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-broo-ink"
+          >
+            <PlayCircle aria-hidden="true" className="h-5 w-5 text-broo-crista-2" />
+            Como funciona: veja em vídeo
+          </Link>
           <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-broo-creme/80">
             {PONTOS.map((p) => (
               <li key={p} className="flex items-center gap-1.5">

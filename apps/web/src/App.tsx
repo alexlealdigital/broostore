@@ -4,6 +4,7 @@ import { Layout } from '@/components/layout/Layout';
 import Afiliados from '@/pages/Afiliados';
 import AfiliadosNovaSenha from '@/pages/AfiliadosNovaSenha';
 import Autores from '@/pages/Autores';
+import ComoFunciona from '@/pages/ComoFunciona';
 import Comprar from '@/pages/Comprar';
 import Contato from '@/pages/Contato';
 import Home from '@/pages/Home';
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/sobre" component={Sobre} />
           <Route path="/contato" component={Contato} />
           <Route path="/autores" component={Autores} />
+          <Route path="/como-funciona" component={ComoFunciona} />
           <Route path="/afiliados/nova-senha" component={AfiliadosNovaSenha} />
           <Route path="/afiliados" component={Afiliados} />
           <Route path="/termos" component={Termos} />
