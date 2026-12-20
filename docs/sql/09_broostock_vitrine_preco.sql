@@ -11,6 +11,12 @@
 -- O checkout lê o preço de products: a partir daqui, a loja e o próprio BrooStock
 -- cobram o valor novo.
 
+-- 0) A regra de products.tipo aceitava só 'digital' e 'fisico'; o código da loja usa também
+--    ebook, game, app e assinatura. Ampliar não afeta nenhum produto existente.
+alter table public.products drop constraint if exists products_tipo_check;
+alter table public.products add constraint products_tipo_check
+  check (tipo = any (array['digital','fisico','ebook','game','app','assinatura']));
+
 do $$
 declare
   v_mensal integer; v_anual integer;
