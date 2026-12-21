@@ -1,25 +1,58 @@
-import { ArrowRight, Clock } from 'lucide-react';
+import { ArrowRight, Clock, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PageShell } from '@/components/layout/PageShell';
 import { ButtonLink } from '@/components/ui/Button';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/lib/cn';
 import { VIDEOS, videoDoEndereco, type VideoPassoAPasso } from '@/lib/videos';
+import { linkDoVideo, textoParaCompartilhar } from '@/lib/videos-base';
+
+/**
+ * Menu de compartilhar do celular; sem ele (computador), copia o link e abre o WhatsApp.
+ * Devolve o aviso para mostrar ao lado do botão (ou vazio).
+ */
+async function compartilharVideo(v: VideoPassoAPasso): Promise<string> {
+  const url = linkDoVideo(window.location.origin, v.slug);
+  const texto = textoParaCompartilhar(v, url);
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: v.titulo, text: texto });
+      return '';
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return '';
+    }
+  }
+  let copiou = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      const copia = navigator.clipboard.writeText(url);
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener,noreferrer');
+      await copia;
+      copiou = true;
+    } else window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener,noreferrer');
+  } catch {
+    // sem permissão para copiar: o WhatsApp já abriu
+  }
+  return copiou ? 'Link copiado!' : '';
+}
 
 /**
  * "Como funciona": o passo a passo em vídeo. Botões de tema em cima e um só player;
  * tocar num tema troca o vídeo no mesmo lugar e já começa a tocar. O tema vai para o
- * endereço (#vender), então dá para mandar o link direto de um vídeo. O vídeo só
+ * endereço (?v=vender; os links antigos com #vender continuam valendo), e "Compartilhar este
+ * vídeo" manda esse link: no WhatsApp ele chega com a imagem e o título do vídeo. O vídeo só
  * carrega quando a pessoa toca no play.
  */
 export default function ComoFunciona() {
   usePageMeta('Como funciona', 'Veja em vídeo, tela por tela, como vender e como ganhar indicando na BrooStore.');
-  const [atual, setAtual] = useState<VideoPassoAPasso>(() => videoDoEndereco(window.location.hash));
+  const [atual, setAtual] = useState<VideoPassoAPasso>(() => videoDoEndereco(window.location.search, window.location.hash));
+  const [aviso, setAviso] = useState('');
+  useEffect(() => setAviso(''), [atual]);
   const tocarAoTrocar = useRef(false);
   const video = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    const aoMudar = () => setAtual(videoDoEndereco(window.location.hash));
+    const aoMudar = () => setAtual(videoDoEndereco(window.location.search, window.location.hash));
     window.addEventListener('hashchange', aoMudar);
     return () => window.removeEventListener('hashchange', aoMudar);
   }, []);
@@ -33,7 +66,7 @@ export default function ComoFunciona() {
   function escolher(v: VideoPassoAPasso) {
     if (v.slug === atual.slug) return;
     tocarAoTrocar.current = true;
-    history.replaceState(null, '', `#${v.slug}`);
+    history.replaceState(null, '', `${window.location.pathname}?v=${encodeURIComponent(v.slug)}`);
     setAtual(v);
   }
 
@@ -99,6 +132,17 @@ export default function ComoFunciona() {
             {atual.acao.texto}
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </ButtonLink>
+          <button
+            type="button"
+            onClick={() => void compartilharVideo(atual).then(setAviso)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-surface-line bg-white px-5 text-sm font-bold text-ink transition-colors hover:border-broo-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          >
+            <Share2 aria-hidden="true" className="h-4 w-4" />
+            Compartilhar este vídeo
+          </button>
+          <p role="status" className="min-h-5 text-sm font-semibold text-ink-muted">
+            {aviso}
+          </p>
         </div>
       </article>
     </PageShell>

@@ -4,6 +4,8 @@
   base    = "apps/web"
   command = "npm ci && npm run build"
   publish = "dist"
+  # prévia própria de cada vídeo do Como funciona no WhatsApp (ver netlify/edge-functions)
+  edge_functions = "netlify/edge-functions"
 
 [build.environment]
   NODE_VERSION = "20"
