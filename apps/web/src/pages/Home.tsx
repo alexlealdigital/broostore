@@ -25,7 +25,14 @@ export default function Home() {
   const visiveis = useMemo(() => (allowed ? products : products.filter((p) => p.classificacao !== '18')), [products, allowed]);
   // capas primeiro: produto sem imagem nunca abre a vitrine
   const vitrine = useMemo(() => [...visiveis].sort((a, b) => Number(!!b.imageUrl) - Number(!!a.imageUrl)), [visiveis]);
-  const destaquesHero = useMemo(() => vitrine.filter((p) => p.imageUrl).slice(0, 3), [vitrine]);
+  // O BrooStock (app da casa) fica na capa do meio, em primeiro plano; as outras capas ao lado.
+  const destaquesHero = useMemo(() => {
+    const comCapa = vitrine.filter((p) => p.imageUrl);
+    const casa = comCapa.find((p) => p.grupo?.chave === 'broostock');
+    if (!casa) return comCapa.slice(0, 3);
+    const outros = comCapa.filter((p) => p !== casa).slice(0, 2);
+    return outros.length === 0 ? [casa] : [outros[0]!, casa, ...outros.slice(1)];
+  }, [vitrine]);
 
   return (
     <>

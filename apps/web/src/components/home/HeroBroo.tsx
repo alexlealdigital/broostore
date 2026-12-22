@@ -25,9 +25,11 @@ function CapaComPreco({ product, className }: { product: Product; className?: st
         <span className="text-sm font-extrabold text-broo-crista">
           {product.grupo ? (
             <>
-              <span className="text-[11px] font-semibold text-broo-ink/60">a partir de </span>
-              {formatBRL(product.grupo.aPartirMes)}
-              <span className="text-[11px] font-semibold">/mês</span>
+              <span className="block text-[11px] font-semibold leading-4 text-broo-ink/60">a partir de</span>
+              <span className="whitespace-nowrap">
+                {formatBRL(product.grupo.aPartirMes)}
+                <span className="text-[11px] font-semibold">/mês</span>
+              </span>
             </>
           ) : (
             formatBRL(product.price)
