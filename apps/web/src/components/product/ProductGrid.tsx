@@ -5,9 +5,21 @@ import { ProductCard } from './ProductCard';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4';
 
-export function ProductGrid({ products, ratings, children }: { products: Product[]; ratings: RatingsMap; children?: ReactNode }) {
+export function ProductGrid({
+  products,
+  ratings,
+  inicio,
+  children,
+}: {
+  products: Product[];
+  ratings: RatingsMap;
+  /** cards fixos antes dos produtos (ex.: jogo do Vire Jogo) */
+  inicio?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <div className={GRID}>
+      {inicio}
       {products.map((p) => (
         <ProductCard key={p.id} product={p} rating={ratings[String(p.id)]} />
       ))}

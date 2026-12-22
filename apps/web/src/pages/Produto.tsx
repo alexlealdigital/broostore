@@ -1,8 +1,10 @@
+import { useMemo, useState } from 'react';
 import { ChevronRight, CreditCard, Lock, ShoppingCart } from 'lucide-react';
 import { Link, useParams } from 'wouter';
 import { ComissaoProdutoBox } from '@/components/afiliados/ComissaoProdutoBox';
 import { AgeGate } from '@/components/product/AgeGate';
 import { ComoVoceRecebe } from '@/components/product/ComoVoceRecebe';
+import { EscolhaPlano } from '@/components/product/EscolhaPlano';
 import { ClassificacaoBadge, TipoBadge } from '@/components/product/Badges';
 import { PriceBlock } from '@/components/product/PriceBlock';
 import { ProductDetailsList } from '@/components/product/ProductDetailsList';
@@ -21,6 +23,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { useProductDetail } from '@/hooks/useProductDetail';
 import { AREA_INFO } from '@/lib/categorias';
 import { formatBRL } from '@/lib/format';
+import { grupoDoProduto, planosAVenda } from '@/lib/planos';
 import type { Product } from '@/types';
 
 function ProductSkeleton() {
@@ -42,11 +45,21 @@ function ProductSkeleton() {
 }
 
 function ProductView({ product }: { product: Product }) {
-  const { ratings } = useCatalog();
+  const { ratings, todos } = useCatalog();
+  // App com varios planos (ex.: BrooStock Mensal e Anual): uma pagina so, com a escolha do plano.
+  const grupo = grupoDoProduto(product.id);
+  const planos = useMemo(() => (grupo ? planosAVenda(grupo, todos) : []), [grupo, todos]);
+  const comPlanos = grupo !== null && planos.length >= 2;
+  const [escolhido, setEscolhido] = useState(product.id);
+  const plano = planos.find((p) => p.def.id === escolhido) ?? null;
+  const atual = comPlanos && plano ? plano.product : product;
+  const titulo = comPlanos && grupo ? grupo.nome : product.title;
+  const capa = comPlanos && grupo ? grupo.capa : product.imageUrl;
+
   const rating = ratings[String(product.id)];
   const area = AREA_INFO[product.area];
-  usePageMeta(product.title, product.descricao ? product.descricao.slice(0, 155) : undefined);
-  const buyHref = `/comprar/${product.id}`;
+  usePageMeta(titulo, product.descricao ? product.descricao.slice(0, 155) : undefined);
+  const buyHref = `/comprar/${atual.id}`;
 
   return (
     <Container className="pb-28 pt-6 lg:pb-12">
@@ -68,7 +81,7 @@ function ProductView({ product }: { product: Product }) {
           </li>
           <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
           <li aria-current="page" className="max-w-[16rem] truncate font-medium text-ink-soft">
-            {product.title}
+            {titulo}
           </li>
         </ol>
       </nav>
@@ -77,15 +90,17 @@ function ProductView({ product }: { product: Product }) {
         <div className="lg:sticky lg:top-40 lg:self-start">
           <div className="relative mx-auto max-w-[15rem] overflow-hidden sm:max-w-sm rounded-2xl border border-surface-line bg-white shadow-card lg:max-w-none">
             <ProductImage
-              src={product.imageUrl}
-              alt={`Capa de ${product.title}`}
+              src={capa}
+              alt={`Capa de ${titulo}`}
               tipo={product.tipo}
               loading="eager"
               className="aspect-[4/5] w-full"
             />
-            <div className="absolute left-3 top-3">
-              <ClassificacaoBadge value={product.classificacao} />
-            </div>
+            {!comPlanos && (
+              <div className="absolute left-3 top-3">
+                <ClassificacaoBadge value={product.classificacao} />
+              </div>
+            )}
           </div>
         </div>
 
@@ -95,7 +110,7 @@ function ProductView({ product }: { product: Product }) {
             <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{product.category}</span>
           </div>
 
-          <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">{product.title}</h1>
+          <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">{titulo}</h1>
           <p className="mt-1.5 text-sm text-ink-muted">{product.author ? `Por ${product.author}` : 'Autor não informado'}</p>
 
           <a href="#avaliacoes" className="mt-3 inline-block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
@@ -103,7 +118,11 @@ function ProductView({ product }: { product: Product }) {
           </a>
 
           <div className="mt-6 rounded-2xl border border-surface-line bg-white p-5 shadow-card">
-            <PriceBlock price={product.price} originalPrice={product.originalPrice} size="lg" />
+            {comPlanos ? (
+              <EscolhaPlano planos={planos} escolhido={atual.id} onEscolher={setEscolhido} />
+            ) : (
+              <PriceBlock price={product.price} originalPrice={product.originalPrice} size="lg" />
+            )}
             <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
               <CreditCard aria-hidden="true" className="h-3.5 w-3.5" />
               PIX ou cartão de crédito · entrega imediata por e-mail
@@ -120,7 +139,7 @@ function ProductView({ product }: { product: Product }) {
 
           <ComoVoceRecebe product={product} />
 
-          <ComissaoProdutoBox produtoId={product.id} />
+          <ComissaoProdutoBox produtoId={atual.id} />
 
           {/* App/jogo de criador: o "Como você recebe" já explica a entrega certa. */}
           {product.entrega === 'pdf' && (
@@ -181,8 +200,8 @@ function ProductView({ product }: { product: Product }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-surface-line bg-white/95 px-4 py-3 shadow-pop backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-ink-muted">{product.title}</p>
-            <p className="text-lg font-extrabold leading-tight text-ink">{product.price <= 0 ? 'Grátis' : formatBRL(product.price)}</p>
+            <p className="truncate text-xs text-ink-muted">{comPlanos && plano ? `${titulo} · ${plano.def.nome}` : titulo}</p>
+            <p className="text-lg font-extrabold leading-tight text-ink">{atual.price <= 0 ? 'Grátis' : formatBRL(atual.price)}</p>
           </div>
           <ButtonLink href={buyHref} variant="accent" size="md" className="ml-auto shrink-0">
             Comprar agora
@@ -234,5 +253,5 @@ export default function Produto() {
     );
   }
 
-  return <ProductView product={state.product} />;
+  return <ProductView key={state.product.id} product={state.product} />;
 }

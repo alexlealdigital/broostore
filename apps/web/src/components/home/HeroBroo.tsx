@@ -22,7 +22,17 @@ function CapaComPreco({ product, className }: { product: Product; className?: st
       <ProductImage src={product.imageUrl} alt={`Capa de ${product.title}`} tipo={product.tipo} className="aspect-[4/5] w-full rounded-xl" />
       <span className="block px-1.5 pb-1 pt-2.5">
         <span className="line-clamp-1 text-xs font-semibold text-broo-ink">{product.title}</span>
-        <span className="text-sm font-extrabold text-broo-crista">{formatBRL(product.price)}</span>
+        <span className="text-sm font-extrabold text-broo-crista">
+          {product.grupo ? (
+            <>
+              <span className="text-[11px] font-semibold text-broo-ink/60">a partir de </span>
+              {formatBRL(product.grupo.aPartirMes)}
+              <span className="text-[11px] font-semibold">/mês</span>
+            </>
+          ) : (
+            formatBRL(product.price)
+          )}
+        </span>
       </span>
     </Link>
   );

@@ -1,5 +1,6 @@
 /** Busca, filtros e ordenacao do catalogo (funcoes puras, testaveis). */
 import { discountPercent } from './format';
+import { grupoDoProduto } from './planos';
 import type { Area, Product, RatingsMap } from '@/types';
 
 export type SortKey = 'relevancia' | 'menor-preco' | 'maior-preco' | 'mais-novos';
@@ -125,9 +126,15 @@ export function countByArea(products: Product[], includeAdult: boolean): Record<
 }
 
 /** Produtos relacionados: mesma area, exclui o atual, prioriza mesma categoria/autor. */
+/** Dois planos do mesmo app (ex.: BrooStock Mensal e Anual) nao sao "relacionados" um do outro. */
+function mesmoGrupo(a: Product, b: Product): boolean {
+  const g = grupoDoProduto(b.id);
+  return g !== null && g.planos.some((p) => p.id === a.id);
+}
+
 export function relatedProducts(all: Product[], current: Product, includeAdult: boolean, limit = 4): Product[] {
   return all
-    .filter((p) => p.id !== current.id && p.area === current.area && (includeAdult || p.classificacao !== '18'))
+    .filter((p) => p.id !== current.id && !mesmoGrupo(p, current) && p.area === current.area && (includeAdult || p.classificacao !== '18'))
     .map((p, i) => ({
       p,
       i,

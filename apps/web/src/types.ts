@@ -60,6 +60,17 @@ export interface Product {
   requisitos: string | null;
   suporteEmail: string | null;
   versao: string | null;
+  /** Presente quando o card representa varios planos do mesmo app (ver lib/planos.ts). */
+  grupo?: GrupoNoCard;
+}
+
+/** Resumo de um grupo de planos (ex.: BrooStock Mensal + Anual) no produto que o representa. */
+export interface GrupoNoCard {
+  chave: string;
+  nome: string;
+  /** menor valor por mes entre os planos a venda */
+  aPartirMes: number;
+  qtdPlanos: number;
 }
 
 export interface RatingSummary {

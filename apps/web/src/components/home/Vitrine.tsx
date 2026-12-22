@@ -1,7 +1,9 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
-import { ProductCard } from '@/components/product/ProductCard';
+import { PrecoAPartir, ProductCard } from '@/components/product/ProductCard';
+import { JogoVireJogoCard } from '@/components/product/JogoVireJogoCard';
 import { ProductImage } from '@/components/product/ProductImage';
+import { JOGOS_VIREJOGO } from '@/lib/jogosVireJogo';
 import { PriceBlock } from '@/components/product/PriceBlock';
 import { TipoBadge } from '@/components/product/Badges';
 import { ButtonLink } from '@/components/ui/Button';
@@ -28,7 +30,7 @@ function Destaque({ product }: { product: Product }) {
         {product.author && <p className="text-sm text-ink-muted">Por {product.author}</p>}
         {product.descricao && <p className="line-clamp-3 text-sm leading-6 text-ink-soft">{product.descricao}</p>}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-2">
-          <PriceBlock price={product.price} originalPrice={product.originalPrice} />
+          {product.grupo ? <PrecoAPartir grupo={product.grupo} /> : <PriceBlock price={product.price} originalPrice={product.originalPrice} />}
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-broo-crista group-hover:underline">
             Ver detalhes <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </span>
@@ -41,7 +43,8 @@ function Destaque({ product }: { product: Product }) {
 export function Vitrine({ produtos, ratings }: { produtos: Product[]; ratings: Record<string, RatingSummary> }) {
   if (produtos.length === 0) return null;
   const [principal, ...resto] = produtos;
-  const grade = resto.slice(0, 8);
+  // um jogo do Vire Jogo abre a grade (o card leva para o virejogo.com.br)
+  const grade = resto.slice(0, 8 - JOGOS_VIREJOGO.length);
   return (
     <section id="vitrine" aria-labelledby="vitrine-titulo" className="mt-14 scroll-mt-24">
       <Container>
@@ -59,8 +62,13 @@ export function Vitrine({ produtos, ratings }: { produtos: Product[]; ratings: R
 
         {principal && <Destaque product={principal} />}
 
-        {grade.length > 0 && (
+        {(grade.length > 0 || JOGOS_VIREJOGO.length > 0) && (
           <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {JOGOS_VIREJOGO.map((j) => (
+              <li key={`vj-${j.id}`}>
+                <JogoVireJogoCard jogo={j} />
+              </li>
+            ))}
             {grade.map((p) => (
               <li key={p.id}>
                 <ProductCard product={p} rating={ratings[String(p.id)]} />

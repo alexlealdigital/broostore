@@ -2,7 +2,10 @@ import { createContext, useContext } from 'react';
 import type { LoadStatus, Product, RatingsMap } from '@/types';
 
 export interface CatalogState {
+  /** Catalogo da vitrine: planos do mesmo app aparecem como um produto so (lib/planos.ts). */
   products: Product[];
+  /** Todos os produtos a venda, um por plano (a pagina do produto usa para escolher o plano). */
+  todos: Product[];
   ratings: RatingsMap;
   status: LoadStatus;
   reload: () => void;

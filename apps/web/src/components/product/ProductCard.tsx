@@ -4,11 +4,25 @@ import { useComissao } from '@/hooks/useComissao';
 import { formatBRL } from '@/lib/format';
 import { discountPercent } from '@/lib/format';
 import { RatingSummaryInline } from '@/components/ui/Stars';
-import type { Product, RatingSummary } from '@/types';
+import type { GrupoNoCard, Product, RatingSummary } from '@/types';
 import { ClassificacaoBadge, TipoBadge } from './Badges';
 import { PlataformasBadges } from './ComoVoceRecebe';
 import { PriceBlock } from './PriceBlock';
 import { ProductImage } from './ProductImage';
+
+/** Card de um app com varios planos: "a partir de R$ X/mes" e quantos planos ha. */
+export function PrecoAPartir({ grupo, className }: { grupo: GrupoNoCard; className?: string }) {
+  return (
+    <div className={className}>
+      <p className="text-[11px] font-semibold text-ink-muted">a partir de</p>
+      <p className="flex items-baseline gap-1">
+        <span className="text-lg font-extrabold tracking-tight text-ink">{formatBRL(grupo.aPartirMes)}</span>
+        <span className="text-xs font-semibold text-ink-muted">/mês</span>
+      </p>
+      <p className="text-[11px] text-ink-muted">{grupo.qtdPlanos} planos: mensal ou anual</p>
+    </div>
+  );
+}
 
 export function ProductCard({ product, rating }: { product: Product; rating?: RatingSummary }) {
   const pct = discountPercent(product.price, product.originalPrice);
@@ -22,9 +36,12 @@ export function ProductCard({ product, rating }: { product: Product; rating?: Ra
           tipo={product.tipo}
           className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
         />
-        <div className="absolute left-2 top-2">
-          <ClassificacaoBadge value={product.classificacao} />
-        </div>
+        {/* App com planos: a capa traz a marca no canto; o selo "L" cobria a logo */}
+        {!product.grupo && (
+          <div className="absolute left-2 top-2">
+            <ClassificacaoBadge value={product.classificacao} />
+          </div>
+        )}
         {pct > 0 && (
           <span className="absolute right-2 top-2 rounded-md bg-accent-500 px-2 py-1 text-xs font-extrabold text-ink shadow-sm">
             -{pct}%
@@ -55,7 +72,11 @@ export function ProductCard({ product, rating }: { product: Product; rating?: Ra
         {product.entrega !== 'pdf' && <PlataformasBadges plataformas={product.plataformas} />}
 
         <div className="mt-auto pt-2">
-          <PriceBlock price={product.price} originalPrice={product.originalPrice} showBadge={false} />
+          {product.grupo ? (
+            <PrecoAPartir grupo={product.grupo} />
+          ) : (
+            <PriceBlock price={product.price} originalPrice={product.originalPrice} showBadge={false} />
+          )}
           {comissao && comissao.percentual > 0 && (
             <p className="mt-2 flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold leading-4 text-emerald-800 sm:text-xs">
               <Percent aria-hidden="true" className="h-3 w-3 shrink-0" />

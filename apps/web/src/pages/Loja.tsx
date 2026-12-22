@@ -12,6 +12,8 @@ import { useCatalog } from '@/hooks/useCatalog';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { SORT_OPTIONS, categoriesOf, filterProducts, parseSort, sortProducts } from '@/lib/catalog';
 import { AREA_INFO, parseArea } from '@/lib/categorias';
+import { JogoVireJogoCard } from '@/components/product/JogoVireJogoCard';
+import { JOGOS_VIREJOGO } from '@/lib/jogosVireJogo';
 import { pluralize } from '@/lib/format';
 
 const PAGE_SIZE = 24;
@@ -155,7 +157,15 @@ export default function Loja() {
 
           {status === 'success' && results.length > 0 && (
             <>
-              <ProductGrid products={shown} ratings={ratings} />
+              <ProductGrid
+                products={shown}
+                ratings={ratings}
+                inicio={
+                  area !== 'digitais' && !query && !category
+                    ? JOGOS_VIREJOGO.map((j) => <JogoVireJogoCard key={`vj-${j.id}`} jogo={j} />)
+                    : null
+                }
+              />
               {results.length > shown.length && (
                 <div className="mt-8 text-center">
                   <Button variant="secondary" size="lg" onClick={() => setLimit((n) => n + PAGE_SIZE)}>

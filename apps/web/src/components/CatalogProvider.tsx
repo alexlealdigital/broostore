@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CatalogContext, type CatalogState } from '@/hooks/useCatalog';
+import { agruparPlanos } from '@/lib/planos';
 import { fetchCatalog, fetchRatings } from '@/lib/products';
 import type { LoadStatus, Product, RatingsMap } from '@/types';
 
@@ -31,7 +32,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   }, [attempt]);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  const value = useMemo<CatalogState>(() => ({ products, ratings, status, reload }), [products, ratings, status, reload]);
+  const agrupados = useMemo(() => agruparPlanos(products), [products]);
+  const value = useMemo<CatalogState>(
+    () => ({ products: agrupados, todos: products, ratings, status, reload }),
+    [agrupados, products, ratings, status, reload],
+  );
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
