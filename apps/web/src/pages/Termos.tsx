@@ -31,41 +31,54 @@ export default function Termos() {
           <li>A BrooStore não armazena número, validade ou código de segurança do seu cartão.</li>
         </ul>
 
-        <h2>4. Entrega</h2>
+        <h2>4. Vendas de autores e comissão de afiliados</h2>
+        <p>A mesma regra vale para todos os produtos da loja:</p>
+        <ul>
+          <li>A BrooStore fica com 15% do valor pago por cada produto.</li>
+          <li>
+            Quando a venda vem do link de um afiliado, ele recebe o percentual escolhido por quem publicou o produto (de 0 a 30%),
+            calculado sobre o valor que sobra depois da taxa da loja.
+          </li>
+          <li>O restante é de quem publicou o produto.</li>
+          <li>Venda reembolsada não gera taxa, comissão nem repasse.</li>
+        </ul>
+        <p>Para quem compra, nada muda: o preço da vitrine é o valor final, sem acréscimos.</p>
+
+        <h2>5. Entrega</h2>
         <ul>
           <li>Produtos digitais: link de acesso enviado por e-mail após a confirmação do pagamento.</li>
           <li>Aplicativos, games e assinaturas: licença ou chave enviada por e-mail após a confirmação do pagamento.</li>
         </ul>
 
-        <h2>5. Direito de arrependimento e trocas</h2>
+        <h2>6. Direito de arrependimento e trocas</h2>
         <p>
           Nos termos do Código de Defesa do Consumidor, compras feitas à distância podem ser desfeitas em até 7 dias corridos após o
           recebimento do produto ou a contratação do serviço. Em produtos digitais já entregues, aplicam-se as condições legais
           cabíveis. Para solicitar, entre em contato pelo e-mail abaixo informando os dados da compra.
         </p>
 
-        <h2>6. Conteúdo e propriedade intelectual</h2>
+        <h2>7. Conteúdo e propriedade intelectual</h2>
         <p>
           Os produtos pertencem aos seus respectivos autores. É proibido copiar, revender ou redistribuir o conteúdo adquirido sem
           autorização. Licenças são pessoais e vinculadas ao e-mail da compra.
         </p>
 
-        <h2>7. Classificação indicativa</h2>
+        <h2>8. Classificação indicativa</h2>
         <p>
           Cada produto exibe sua classificação indicativa. Conteúdos para maiores de 18 anos ficam ocultos por padrão e exigem
           confirmação de idade.
         </p>
 
-        <h2>8. Responsabilidades</h2>
+        <h2>9. Responsabilidades</h2>
         <p>
           Nos esforçamos para manter a loja disponível e as informações corretas, mas não garantimos funcionamento ininterrupto. A
           responsabilidade pelo conteúdo de cada produto é do respectivo autor.
         </p>
 
-        <h2>9. Alterações</h2>
+        <h2>10. Alterações</h2>
         <p>Estes termos podem ser atualizados. A versão vigente é sempre a publicada nesta página.</p>
 
-        <h2>10. Contato</h2>
+        <h2>11. Contato</h2>
         <p>
           Dúvidas: <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.
         </p>

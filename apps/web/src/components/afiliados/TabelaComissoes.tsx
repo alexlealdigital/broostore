@@ -30,8 +30,8 @@ export function TabelaComissoes() {
         Quanto cada produto paga
       </h2>
       <p className="mt-1 text-sm leading-6 text-ink-muted">
-        Valor por venda feita pelo seu link, pelo preço de vitrine. Nos produtos de criadores parceiros, a comissão é calculada depois da
-        taxa da loja, e o percentual é o criador quem escolhe.
+        Valor por venda feita pelo seu link, pelo preço de vitrine. A comissão é calculada depois da taxa da loja (15%), e o percentual é
+        quem publica o produto que escolhe.
       </p>
 
       <ul className="mt-4 divide-y divide-surface-line">
