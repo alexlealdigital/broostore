@@ -33,6 +33,22 @@ def _brl(valor) -> str:
     return txt.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+# O Mercado Pago manda sozinho um e-mail com as instruções do Pix quando o código é gerado.
+# Às vezes ele chega depois do pagamento, e o cliente acha que ainda precisa pagar.
+AVISO_EMAIL_MP = (
+    '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 15px;margin:20px 0;">'
+    '<p style="margin:0;color:#1e3a8a;font-size:0.92em;"><strong>Recebeu um e-mail do Mercado Pago pedindo o pagamento?</strong><br>'
+    'Pode ignorar. Ele às vezes chega atrasado, depois do pagamento. O seu já está confirmado e não precisa pagar de novo.</p>'
+    '</div>'
+)
+AVISO_EMAIL_MP_ESCURO = (
+    '<div style="background:#0d1b2a;border:1px solid #2a3b55;border-radius:8px;padding:12px 15px;margin:16px 0;">'
+    '<p style="margin:0;font-size:0.9em;color:#c7d2e0;"><strong>Recebeu um e-mail do Mercado Pago pedindo o pagamento?</strong><br>'
+    'Pode ignorar. Ele às vezes chega atrasado, depois do pagamento. O seu já está confirmado e não precisa pagar de novo.</p>'
+    '</div>'
+)
+
+
 def _credenciais():
     """(servidor, usuário, senha) ou None se EMAIL_USER/EMAIL_PASSWORD não existirem."""
     settings = get_settings()
@@ -149,6 +165,7 @@ def enviar_email_produto_fisico(destinatario, nome_cliente, valor, nome_produto,
             <p style="margin:0;color:#92400e;"><strong>⏱️ Próximos passos:</strong><br>
             Entraremos em contato em breve para confirmar os detalhes do envio e o prazo de entrega.</p>
         </div>
+        {AVISO_EMAIL_MP}
         <p style="color:#6b7280;font-size:0.9em;">Em caso de dúvidas, responda este e-mail.</p>
     """
 
@@ -282,6 +299,7 @@ def enviar_email_confirmacao(destinatario, nome_cliente, valor, link_produto, co
                               .replace("📥 Baixar Meu E-book", "📥 " + html.escape(rotulo_botao)))
     if nota_download:
         instrucoes_entrega += f'<p style="font-size:0.85em; color:#888;">{html.escape(nota_download)}</p>'
+    instrucoes_entrega += AVISO_EMAIL_MP
 
     corpo_html = f"""<!DOCTYPE html>
 <html>
@@ -372,6 +390,7 @@ def enviar_email_licenca(destinatario, nome_cliente, rotulo_plano, expira_em, ap
     </div>
     <p>{paragrafo_acesso}</p>
     {botao_acesso}
+    {AVISO_EMAIL_MP_ESCURO}
     {rodape}
   </div>
 </body></html>"""
