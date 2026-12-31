@@ -70,6 +70,30 @@ APPS = {
             "master": "Master",
         },
     },
+    "myeggs": {
+        "nome": "myEggs Anúncios",
+        "url": "https://myeggsgame.netlify.app",
+        "login_path": "/anuncie/painel/",
+        "painel_path": "/anuncie/painel/",
+        "trial_dias": 0,                                  # os 7 dias grátis são do próprio myEggs (contam da aprovação)
+        # A licença daqui não é a validade do anúncio (o myEggs soma os dias comprados ao
+        # que sobrou do teste): o e-mail da BrooStore vira só o recibo.
+        "email_licenca_recibo": True,
+        "email_licenca_paragrafo": (
+            "Seu anúncio no <strong>myEggs</strong> ganhou mais dias no ar. Acompanhe as "
+            "exibições, os cliques e a data de vencimento no painel, com o <strong>e-mail e a "
+            "senha</strong> que você criou no cadastro do anúncio."),
+        "uso": "o painel do seu anúncio no myEggs",
+        "boas_vindas_passos": [
+            "Abra o painel e confira os dias do seu anúncio.",
+            "Acompanhe as exibições e os cliques por cidade.",
+            "Renove com um Pix quando quiser continuar no ar.",
+        ],
+        "planos": {
+            "mensal": "Anúncio no myEggs · 30 dias",
+            "anual": "Anúncio no myEggs · 1 ano",
+        },
+    },
     # Exemplo de app novo (descomente e ajuste):
     # "meuapp": {
     #     "nome": "MeuApp",
