@@ -94,6 +94,30 @@ APPS = {
             "anual": "Anúncio no myEggs · 1 ano",
         },
     },
+    "brooads": {
+        "nome": "BrooAds",
+        "url": "https://brooads.com.br",
+        "login_path": "/painel/",
+        "painel_path": "/painel/",
+        "trial_dias": 0,                                  # os 7 dias grátis são do próprio BrooAds (contam da publicação)
+        # A licença daqui não é a validade do anúncio (o BrooAds soma os dias comprados ao
+        # que sobrou do teste): o e-mail da BrooStore vira só o recibo.
+        "email_licenca_recibo": True,
+        "email_licenca_paragrafo": (
+            "Seu anúncio no <strong>BrooAds</strong> ganhou mais dias no ar. Acompanhe as "
+            "exibições, os cliques e a data de vencimento no painel, com o <strong>e-mail e a "
+            "senha</strong> que você criou no cadastro do anúncio."),
+        "uso": "o painel do seu anúncio no BrooAds",
+        "boas_vindas_passos": [
+            "Abra o painel e confira os dias do seu anúncio.",
+            "Acompanhe as exibições e os cliques por cidade.",
+            "Renove com um Pix quando quiser continuar no ar.",
+        ],
+        "planos": {
+            "mensal": "BrooAds · anúncio por 30 dias",
+            "anual": "BrooAds · anúncio por 1 ano",
+        },
+    },
     # Exemplo de app novo (descomente e ajuste):
     # "meuapp": {
     #     "nome": "MeuApp",
